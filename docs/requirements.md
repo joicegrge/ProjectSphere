@@ -8,7 +8,7 @@ only when the feature works and was tested.
 - [x] Angular app with standalone components, feature folders and lazy loading
 - [x] Health-check endpoint
 - [x] Centralized error handling, structured logging, environment configuration
-- [ ] Connected to the local PostgreSQL
+- [x] Connected to the local PostgreSQL
 
 ## Part 1: Database
 - [ ] Ent schemas with relationships, foreign keys, constraints and indexes

@@ -1,0 +1,78 @@
+<a class="skip-link" href="#content" (click)="skipToContent($event)">Skip to content</a>
+
+<div class="shell" [class.shell--menu-open]="menuOpen()">
+  <!-- Navy sidebar, in the style of the login page -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar__top">
+      <a class="sidebar__brand" [routerLink]="home()" aria-label="ProjectSphere, go to dashboard">
+        <app-brand-logo />
+      </a>
+      <button
+        class="icon-button sidebar__close"
+        type="button"
+        aria-label="Close menu"
+        (click)="closeMenu()"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+
+    <nav class="menu" aria-label="Main menu">
+      @for (item of menu(); track item.path) {
+        <a
+          class="menu__link"
+          routerLinkActive="menu__link--active"
+          ariaCurrentWhenActive="page"
+          [routerLink]="item.path"
+        >
+          <app-icon [name]="item.icon" />
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <button
+      class="menu__link sidebar__signout"
+      type="button"
+      [disabled]="signingOut()"
+      (click)="signOut()"
+    >
+      <app-icon name="signout" />
+      {{ signingOut() ? 'Signing out…' : 'Sign out' }}
+    </button>
+  </div>
+
+  <!-- Dark layer behind the open menu on small screens -->
+  <div class="shell__backdrop" (click)="closeMenu()"></div>
+
+  <div class="shell__main" [inert]="menuOpen()">
+    <header class="topbar">
+      <button
+        class="icon-button topbar__menu"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="sidebar"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="openMenu()"
+      >
+        <app-icon name="menu" />
+      </button>
+      <p class="topbar__area">{{ areaName() }}</p>
+
+      @if (user(); as user) {
+        <a class="topbar__user" [routerLink]="home() + '/profile'">
+          <span class="topbar__names">
+            <span class="topbar__name">{{ user.fullName }}</span>
+            <span class="topbar__role">{{ roleLabel() }}</span>
+          </span>
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="visually-hidden">My profile</span>
+        </a>
+      }
+    </header>
+
+    <main class="content" id="content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

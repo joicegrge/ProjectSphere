@@ -13,8 +13,18 @@ export function homePath(user: User): string {
   return user.role === 'super_admin' ? '/platform' : '/workspace';
 }
 
-/** Opens a page only for the given roles. Others go to their own home page. */
+/** Opens a page only for the given roles. */
 export function allowRoles(roles: readonly Role[]): CanActivateFn {
+  return allowIf((user) => roles.includes(user.role));
+}
+
+/** Opens a page only for users with the given permission. */
+export function allowPermission(permission: string): CanActivateFn {
+  return allowIf((user) => user.permissions.includes(permission));
+}
+
+/** Visitors go to the login page. Users without access go to their home page. */
+function allowIf(isAllowed: (user: User) => boolean): CanActivateFn {
   return () => {
     const router = inject(Router);
     return inject(AuthService)
@@ -24,7 +34,7 @@ export function allowRoles(roles: readonly Role[]): CanActivateFn {
           if (!user) {
             return router.parseUrl('/login');
           }
-          return roles.includes(user.role) || router.parseUrl(homePath(user));
+          return isAllowed(user) || router.parseUrl(homePath(user));
         }),
       );
   };

@@ -2,30 +2,32 @@ import { Component, inject, signal } from '@angular/core';
 
 import { ApiError, TenantTotals } from '../../core/models/api.models';
 import { PlatformService } from '../../core/services/platform.service';
-import { TopBar } from '../../layout/top-bar/top-bar';
+import { PageHeader } from '../../shared/page-header/page-header';
+import { StatCard } from '../../shared/stat-card/stat-card';
 
-/** First page of the Super Admin. The full dashboard follows in Part 5. */
+/** Dashboard of the Super Admin. Part 5 adds the list of organizations. */
 @Component({
   selector: 'app-platform-home',
-  imports: [TopBar],
+  imports: [PageHeader, StatCard],
   template: `
-    <app-top-bar />
-    <main class="page">
-      <h1>Platform administration</h1>
-      @if (totals(); as totals) {
-        <p>
-          {{ totals.total }} registered organizations: {{ totals.active }} active,
-          {{ totals.inactive }} inactive.
-        </p>
-      } @else if (errorMessage()) {
-        <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
-      } @else {
-        <p role="status">Loading…</p>
-      }
-    </main>
+    <app-page-header heading="Dashboard" text="Overview of all organizations on the platform." />
+    @if (errorMessage()) {
+      <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    } @else {
+      <div class="card-grid">
+        <app-stat-card
+          icon="building"
+          label="Registered organizations"
+          [value]="totals()?.total ?? null"
+        />
+        <app-stat-card icon="check" label="Active" [value]="totals()?.active ?? null" />
+        <app-stat-card icon="lock" label="Inactive" [value]="totals()?.inactive ?? null" />
+      </div>
+    }
   `,
 })
 export class PlatformHome {
+  /** Null while the numbers are loading. */
   protected readonly totals = signal<TenantTotals | null>(null);
   protected readonly errorMessage = signal('');
 

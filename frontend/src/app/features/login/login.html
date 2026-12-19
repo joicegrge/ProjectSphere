@@ -34,8 +34,7 @@
         <p class="alert alert--info" role="status">{{ notice() }}</p>
       }
 
-      <div class="field">
-        <label class="field__label" for="email">Work email</label>
+      <app-form-field label="Work email" for="email" [error]="fieldError('email')">
         <input
           class="field__input"
           id="email"
@@ -45,13 +44,9 @@
           [attr.aria-invalid]="!!fieldError('email')"
           [attr.aria-describedby]="fieldError('email') ? 'email-error' : null"
         />
-        @if (fieldError('email'); as message) {
-          <p class="field__error" id="email-error">{{ message }}</p>
-        }
-      </div>
+      </app-form-field>
 
-      <div class="field">
-        <label class="field__label" for="password">Password</label>
+      <app-form-field label="Password" for="password" [error]="fieldError('password')">
         <div class="password">
           <input
             class="field__input password__input"
@@ -71,10 +66,7 @@
             {{ passwordVisible() ? 'Hide' : 'Show' }}
           </button>
         </div>
-        @if (fieldError('password'); as message) {
-          <p class="field__error" id="password-error">{{ message }}</p>
-        }
-      </div>
+      </app-form-field>
 
       <div class="card__row">
         <label class="checkbox">

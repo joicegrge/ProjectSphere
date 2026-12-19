@@ -1,0 +1,260 @@
+:host {
+  // Size of buttons and inputs inside the app
+  --control-height: 38px;
+  --control-font-size: 0.875rem;
+}
+
+.shell__main {
+  min-height: 100dvh;
+  margin-left: var(--sidebar-width);
+}
+
+.shell__backdrop {
+  display: none;
+}
+
+// --- Sidebar ---
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-width);
+  padding: var(--space-4) var(--space-3);
+  overflow: hidden auto;
+  color: var(--color-on-navy);
+  background: var(--color-navy);
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.25rem;
+    margin-bottom: var(--space-5);
+  }
+
+  &__brand {
+    --logo-size: 0.9375rem;
+
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-control);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  &__close {
+    display: none;
+    color: var(--color-on-navy);
+  }
+
+  &__signout {
+    margin-top: auto; // stays at the bottom
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+}
+
+.menu {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+
+  &__link {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    min-height: 2.625rem;
+    padding: 0 var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control);
+    color: var(--color-on-navy-muted);
+    background: none;
+    font-size: 0.875rem;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-on-navy);
+      background: rgb(255 255 255 / 8%);
+    }
+
+    // The page that is open now
+    &--active {
+      color: var(--color-on-navy);
+      background: rgb(255 255 255 / 14%);
+      box-shadow: inset 3px 0 0 var(--color-accent);
+      font-weight: 500;
+    }
+  }
+}
+
+// --- Header ---
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 4rem;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+
+  &__menu {
+    display: none;
+  }
+
+  &__area {
+    margin: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__user {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-canvas);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+    }
+  }
+
+  &__names {
+    display: grid;
+    line-height: 1.35;
+    text-align: right;
+  }
+
+  &__name {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  &__role {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--color-on-navy);
+  background: var(--color-navy);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+// --- Page ---
+
+.content {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+
+  &:focus {
+    outline: none; // receives the focus only from the skip link
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 40;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  color: var(--color-navy);
+  background: var(--color-surface);
+  transform: translateY(-200%); // visible only when reached with the Tab key
+
+  &:focus {
+    transform: none;
+  }
+}
+
+// --- Tablet and phone: the sidebar slides in from the left ---
+
+@media (max-width: 959.98px) {
+  .shell__main {
+    margin-left: 0;
+  }
+
+  .sidebar {
+    width: min(18rem, 85vw); // room for the close button
+    visibility: hidden; // also keeps the hidden links away from the Tab key
+    transform: translateX(-100%);
+    transition:
+      transform 0.2s ease,
+      visibility 0.2s;
+
+    &__close {
+      display: inline-grid;
+
+      &:hover:not(:disabled) {
+        color: var(--color-on-navy);
+        background: rgb(255 255 255 / 12%);
+      }
+    }
+  }
+
+  .shell--menu-open {
+    .sidebar {
+      visibility: visible;
+      transform: none;
+      transition-duration: 0.2s, 0s;
+    }
+
+    .shell__backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      display: block;
+      background: rgb(15 30 46 / 45%);
+    }
+  }
+
+  .topbar {
+    padding: 0 var(--space-4);
+
+    &__menu {
+      display: inline-grid;
+    }
+  }
+
+  .content {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+@media (max-width: 559.98px) {
+  .topbar__names {
+    display: none; // only the avatar remains
+  }
+}

@@ -37,3 +37,15 @@ export interface TenantTotals {
   active: number;
   inactive: number;
 }
+
+/** Full company profile (Go: dto.OrganizationResponse). */
+export interface Organization {
+  id: string;
+  name: string;
+  code: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  address: string;
+  website: string;
+}

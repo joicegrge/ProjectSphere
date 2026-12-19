@@ -7,11 +7,13 @@ import { ApiError } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
 import { SessionService } from '../../core/services/session.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
+import { applyServerErrors, controlError } from '../../shared/form-field/form-errors';
+import { FormField } from '../../shared/form-field/form-field';
 
 /** The one login page for the Super Admin and for all organizations. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, BrandLogo],
+  imports: [ReactiveFormsModule, BrandLogo, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -60,38 +62,16 @@ export class Login {
       next: (user) => void this.router.navigateByUrl(homePath(user)),
       error: (error: ApiError) => {
         this.submitting.set(false);
-        this.showError(error);
+        this.errorMessage.set(applyServerErrors(this.form, error));
       },
     });
   }
 
   /** The message to show below a field, or an empty text. */
   protected fieldError(name: 'email' | 'password'): string {
-    const control = this.form.controls[name];
-    if (!control.touched || !control.errors) {
-      return '';
-    }
-    if (control.errors['server']) {
-      return control.errors['server'];
-    }
-    if (control.errors['required']) {
-      return name === 'email' ? 'Enter your work email.' : 'Enter your password.';
-    }
-    return 'Enter a valid email address, like name@company.com.';
-  }
-
-  /** Puts messages of the backend next to their field, or above the form. */
-  private showError(error: ApiError): void {
-    const { email, password } = error.fields;
-    if (email) {
-      this.form.controls.email.setErrors({ server: email });
-    }
-    if (password) {
-      this.form.controls.password.setErrors({ server: password });
-    }
-    if (!email && !password) {
-      this.errorMessage.set(error.message);
-    }
+    return controlError(this.form.controls[name], {
+      required: name === 'email' ? 'Enter your work email.' : 'Enter your password.',
+    });
   }
 
   /** Moves the cursor to the first problem, which also helps screen readers. */

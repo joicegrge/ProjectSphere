@@ -1,0 +1,19 @@
+# Secrets: only the .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Build output, logs and test reports
+backend/bin/
+*.exe
+*.log
+coverage/
+coverage.out
+
+# Files uploaded while running the app locally
+backend/uploads/
+
+# Personal editor and tool settings
+.idea/
+.DS_Store
+Thumbs.db

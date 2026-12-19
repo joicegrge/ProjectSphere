@@ -43,6 +43,17 @@ func (s *UserService) List(ctx context.Context, filter repositories.UserFilter) 
 	return Page[*ent.User]{Items: users, Total: total}, nil
 }
 
+// Directory lists the active people of the organization, for choosing a manager, a
+// member or an assignee. Everybody in the organization may use it, so it returns
+// only what a picker needs: no email and no phone number.
+func (s *UserService) Directory(ctx context.Context, tenantID uuid.UUID, search string, role domain.Role, limit int) ([]*ent.User, error) {
+	people, err := s.store.Users.Directory(ctx, tenantID, strings.TrimSpace(search), role, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list people: %w", err)
+	}
+	return people, nil
+}
+
 // Create adds a user to the organization. The organization is the admin's own, so
 // nobody can add a user to another organization.
 func (s *UserService) Create(ctx context.Context, actor Actor, tenantID uuid.UUID, input UserInput) (*ent.User, error) {

@@ -42,6 +42,13 @@ func (r *PermissionRepository) ForRole(ctx context.Context, tenantID uuid.UUID, 
 	return permissions, nil
 }
 
+// Has reports whether the role has the permission in this organization.
+func (r *PermissionRepository) Has(ctx context.Context, tenantID uuid.UUID, role domain.Role, permission domain.Permission) (bool, error) {
+	return r.client.RolePermission.Query().
+		Where(rolepermission.TenantID(tenantID), rolepermission.RoleEQ(role), rolepermission.PermissionEQ(permission)).
+		Exist(ctx)
+}
+
 // Replace gives the role exactly the listed permissions in this organization. It
 // must run inside a transaction, because it deletes first and creates afterwards.
 func (r *PermissionRepository) Replace(ctx context.Context, tenantID uuid.UUID, role domain.Role, permissions []domain.Permission) error {

@@ -93,6 +93,10 @@ func fieldMessage(problem validator.FieldError) string {
 		return "This is not a known permission."
 	case "url":
 		return "Enter a full web address, such as https://example.com."
+	case "datetime":
+		return "Enter a valid date."
+	case "uuid":
+		return "This is not a valid ID."
 	case "tenantcode":
 		return "Use only lowercase letters, numbers and single hyphens."
 	case "min":

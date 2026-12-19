@@ -65,7 +65,9 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenants := handlers.NewTenantHandler(tenantService)
 	platformPages := handlers.NewPlatformHandler(tenantService, settingsService, services.NewActivityService(store))
 	support := handlers.NewSupportHandler(services.NewSupportService(store))
-	users := handlers.NewUserHandler(services.NewUserService(store))
+	userService := services.NewUserService(store)
+	users := handlers.NewUserHandler(userService)
+	projects := handlers.NewProjectHandler(services.NewProjectService(store, services.NewAuthorizer(store)), userService)
 	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
 	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
 
@@ -107,6 +109,16 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	// Tenant area: only members of an organization, limited to their own data.
 	tenantArea := protected.Group("", middleware.RequireTenant())
 	tenantArea.GET("/organization", tenants.Current)
+
+	// Projects. Who may see and change what is decided by the project service.
+	tenantArea.GET("/projects", projects.List)
+	tenantArea.POST("/projects", projects.Create)
+	tenantArea.GET("/projects/:id", projects.Get)
+	tenantArea.PUT("/projects/:id", projects.Update)
+	tenantArea.DELETE("/projects/:id", projects.Delete)
+	tenantArea.POST("/projects/:id/members", projects.AddMember)
+	tenantArea.DELETE("/projects/:id/members/:userId", projects.RemoveMember)
+	tenantArea.GET("/people", projects.People)
 
 	// Only the Organization Admin.
 	orgAdmin := tenantArea.Group("", middleware.RequireRole(domain.RoleOrgAdmin))

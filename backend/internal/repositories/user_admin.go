@@ -71,6 +71,19 @@ func (r *UserRepository) ListInTenant(ctx context.Context, filter UserFilter) ([
 	return users, total, err
 }
 
+// Directory returns active users of the organization for the pickers of managers,
+// members and assignees, ordered by name.
+func (r *UserRepository) Directory(ctx context.Context, tenantID uuid.UUID, search string, role domain.Role, limit int) ([]*ent.User, error) {
+	query := r.client.User.Query().Where(user.TenantID(tenantID), user.StatusEQ(domain.AccountActive))
+	if search != "" {
+		query.Where(user.Or(user.FullNameContainsFold(search), user.JobTitleContainsFold(search)))
+	}
+	if role != "" {
+		query.Where(user.RoleEQ(role))
+	}
+	return query.Order(user.ByFullName(), user.ByID()).Limit(limit).All(ctx)
+}
+
 // FindInTenant loads a user only if they belong to the organization.
 func (r *UserRepository) FindInTenant(ctx context.Context, tenantID, id uuid.UUID) (*ent.User, error) {
 	return r.client.User.Query().Where(user.ID(id), user.TenantID(tenantID)).Only(ctx)

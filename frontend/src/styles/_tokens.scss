@@ -1,13 +1,36 @@
-// Design tokens: the single source for colours and spacing.
-// Components use these variables and never hard-code a colour, so the real
-// design can be applied later by changing only this file.
+// Design tokens: the single source for colours, sizes and spacing.
+// Components use these variables and never hard-code a colour.
 :root {
-  --color-background: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-text: #1c2430;
-  --color-success: #17693a;
-  --color-danger: #b3261e;
+  // Colours from the design
+  --color-navy: #003b6d; // buttons, brand panel, top bar
+  --color-navy-hover: #115caa;
+  --color-focus: #2562bf;
+  --color-link: #0776d0;
+  --color-canvas: #f6f6f6; // page background
+  --color-ink: #0f1e2e; // headings and text
+  --color-active: #20bf87;
+  --color-danger: #cc453c; // errors, delete
 
+  // Supporting colours
+  --color-surface: #ffffff; // cards and inputs
+  --color-muted: #5a6572; // secondary text
+  --color-border: #d5d9de;
+  --color-accent: #4fc3f7; // light blue on navy
+  --color-on-navy: #ffffff;
+  --color-on-navy-muted: #c3d3e2;
+  --color-success-text: #0f6b4a; // readable green for text
+
+  --focus-ring: 0 0 0 3px rgb(37 98 191 / 20%);
+
+  --radius-control: 4px; // inputs and buttons
+  --radius-card: 6px;
+  --control-height: 44px; // login; pages inside the app use 38px
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
   --space-4: 1rem;
+  --space-5: 1.5rem;
   --space-6: 2rem;
+  --space-8: 3rem;
 }

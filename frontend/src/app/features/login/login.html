@@ -1,0 +1,110 @@
+<div class="login">
+  <!-- Left: navy brand panel, hidden on small screens -->
+  <aside class="brand">
+    <app-brand-logo class="brand__logo" />
+
+    <div class="brand__message">
+      <p class="brand__title">Welcome back to ProjectSphere</p>
+      <p class="brand__text">
+        Sign in to plan projects, assign work and keep every deadline in view.
+      </p>
+      <ul class="brand__points">
+        <li>One secure workspace for every organization</li>
+        <li>Role-based access for every team</li>
+        <li>Your organization's data stays separate</li>
+      </ul>
+    </div>
+
+    <p class="brand__footer">© {{ year }} AUREX. All rights reserved.</p>
+  </aside>
+
+  <!-- Right: sign-in card -->
+  <main class="panel">
+    <app-brand-logo class="panel__logo" />
+
+    <form class="card" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      <header>
+        <h1 class="card__title">Sign in</h1>
+        <p class="card__subtitle">Enter your work email and password.</p>
+      </header>
+
+      @if (errorMessage()) {
+        <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+      } @else if (notice()) {
+        <p class="alert alert--info" role="status">{{ notice() }}</p>
+      }
+
+      <div class="field">
+        <label class="field__label" for="email">Work email</label>
+        <input
+          class="field__input"
+          id="email"
+          type="email"
+          autocomplete="username"
+          formControlName="email"
+          [attr.aria-invalid]="!!fieldError('email')"
+          [attr.aria-describedby]="fieldError('email') ? 'email-error' : null"
+        />
+        @if (fieldError('email'); as message) {
+          <p class="field__error" id="email-error">{{ message }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="password">Password</label>
+        <div class="password">
+          <input
+            class="field__input password__input"
+            id="password"
+            autocomplete="current-password"
+            formControlName="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            [attr.aria-invalid]="!!fieldError('password')"
+            [attr.aria-describedby]="fieldError('password') ? 'password-error' : null"
+          />
+          <button
+            class="password__toggle"
+            type="button"
+            [attr.aria-label]="passwordVisible() ? 'Hide password' : 'Show password'"
+            (click)="passwordVisible.set(!passwordVisible())"
+          >
+            {{ passwordVisible() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (fieldError('password'); as message) {
+          <p class="field__error" id="password-error">{{ message }}</p>
+        }
+      </div>
+
+      <div class="card__row">
+        <label class="checkbox">
+          <input type="checkbox" formControlName="rememberMe" />
+          Remember me
+        </label>
+        <button
+          class="link-button"
+          type="button"
+          aria-controls="password-help"
+          [attr.aria-expanded]="helpVisible()"
+          (click)="helpVisible.set(!helpVisible())"
+        >
+          Forgot password?
+        </button>
+      </div>
+
+      <div id="password-help" role="status" [hidden]="!helpVisible()">
+        @if (helpVisible()) {
+          <p class="alert alert--info">
+            Please ask your organization's administrator to reset your password.
+          </p>
+        }
+      </div>
+
+      <button class="button button--primary" type="submit" [disabled]="submitting()">
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+
+      <p class="card__footer">Need an account? Contact your administrator.</p>
+    </form>
+  </main>
+</div>

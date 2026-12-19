@@ -1,7 +1,8 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { apiInterceptor } from '../../core/interceptors/api.interceptor';
 import { SystemStatus } from './system-status';
 
 describe('SystemStatus', () => {
@@ -14,7 +15,10 @@ describe('SystemStatus', () => {
   beforeEach(async () => {
     // HttpTestingController lets the test play the role of the backend.
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([apiInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(SystemStatus);

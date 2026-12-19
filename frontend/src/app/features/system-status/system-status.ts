@@ -1,7 +1,6 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 
-import { ApiErrorResponse } from '../../core/models/api.models';
+import { ApiError } from '../../core/models/api.models';
 import { HealthService } from '../../core/services/health.service';
 
 /** The situations this page can show. */
@@ -28,13 +27,9 @@ export class SystemStatus {
     this.state.set('loading');
     this.health.checkReady().subscribe({
       next: () => this.state.set('connected'),
-      error: (error: HttpErrorResponse) => this.state.set(this.stateFromError(error)),
+      error: (error: ApiError) =>
+        // If the API itself reports the problem, it is alive and the database is not.
+        this.state.set(error.code === 'service_unavailable' ? 'database-down' : 'api-down'),
     });
-  }
-
-  /** If our own error JSON came back, the API is alive and the database is the problem. */
-  private stateFromError(error: HttpErrorResponse): ViewState {
-    const body = error.error as ApiErrorResponse | null;
-    return body?.error?.code === 'service_unavailable' ? 'database-down' : 'api-down';
   }
 }

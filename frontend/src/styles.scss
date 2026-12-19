@@ -1,5 +1,6 @@
 // Global styles. Styles for one component belong in that component's own file.
 @use 'styles/tokens';
+@use 'styles/controls';
 
 *,
 *::before,
@@ -9,10 +10,17 @@
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  font-family: Poppins, system-ui, sans-serif;
   line-height: 1.5;
-  color: var(--color-text);
-  background: var(--color-background);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 // Form controls do not inherit the page font by default.
@@ -21,4 +29,11 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+// Standard width and spacing of a page after login
+.page {
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
 }

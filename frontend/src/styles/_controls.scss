@@ -1,0 +1,121 @@
+// Shared look of buttons, links and form fields on every page.
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    color: var(--color-on-navy);
+    background: var(--color-navy);
+
+    &:hover:not(:disabled) {
+      background: var(--color-navy-hover);
+    }
+  }
+
+  // For use on a navy background
+  &--on-navy {
+    color: var(--color-on-navy);
+    background: transparent;
+    border-color: var(--color-on-navy-muted);
+
+    &:hover:not(:disabled) {
+      background: var(--color-navy-hover);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-on-navy);
+    }
+  }
+}
+
+// A button that looks like a link
+.link-button {
+  padding: 0;
+  border: 0;
+  color: var(--color-link);
+  background: none;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+
+  &__label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  &__input {
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    background: var(--color-surface);
+
+    &:focus {
+      border-color: var(--color-focus);
+      outline: 2px solid transparent; // stays visible in high-contrast mode
+      box-shadow: var(--focus-ring);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-danger);
+    }
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--color-danger);
+    font-size: 0.8125rem;
+  }
+}
+
+// Message box for the result of an action
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 3px solid currentcolor;
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+  font-size: 0.875rem;
+
+  &--error {
+    color: var(--color-danger);
+  }
+
+  &--info {
+    color: var(--color-navy);
+  }
+}

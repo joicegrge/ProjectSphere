@@ -35,11 +35,24 @@ func NewHealthHandler(log *slog.Logger, db Pinger) *HealthHandler {
 }
 
 // Live answers "is the server process running?".
+//
+//	@Summary	Is the server running?
+//	@Tags		Health
+//	@Produce	json
+//	@Success	200	{object}	dto.HealthResponse
+//	@Router		/health [get]
 func (h *HealthHandler) Live(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.HealthResponse{Status: "ok"})
 }
 
 // Ready answers "can the server do real work?", so it also checks PostgreSQL.
+//
+//	@Summary	Can the server reach the database?
+//	@Tags		Health
+//	@Produce	json
+//	@Success	200	{object}	dto.HealthResponse
+//	@Failure	503	{object}	dto.ErrorResponse
+//	@Router		/health/ready [get]
 func (h *HealthHandler) Ready(c *gin.Context) {
 	ctx, cancel := context.WithTimeout(c.Request.Context(), readinessTimeout)
 	defer cancel()

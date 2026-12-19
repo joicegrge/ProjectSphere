@@ -1,0 +1,327 @@
+basePath: /api/v1
+definitions:
+  domain.Permission:
+    enum:
+    - project.create
+    - project.update
+    - project.delete
+    - project.manage_members
+    - task.create
+    - task.update
+    - task.delete
+    - comment.create
+    - file.upload
+    - audit.view
+    type: string
+    x-enum-comments:
+      PermTaskUpdate: all fields; assignees can always change the status
+    x-enum-descriptions:
+    - ""
+    - ""
+    - ""
+    - ""
+    - ""
+    - all fields; assignees can always change the status
+    - ""
+    - ""
+    - ""
+    - ""
+    x-enum-varnames:
+    - PermProjectCreate
+    - PermProjectUpdate
+    - PermProjectDelete
+    - PermProjectMembers
+    - PermTaskCreate
+    - PermTaskUpdate
+    - PermTaskDelete
+    - PermCommentCreate
+    - PermFileUpload
+    - PermAuditView
+  domain.Role:
+    enum:
+    - super_admin
+    - org_admin
+    - project_manager
+    - team_member
+    type: string
+    x-enum-comments:
+      RoleOrgAdmin: runs one organization
+      RoleProjectManager: plans projects and assigns work
+      RoleSuperAdmin: runs the platform, belongs to no tenant
+      RoleTeamMember: works on assigned tasks
+    x-enum-descriptions:
+    - runs the platform, belongs to no tenant
+    - runs one organization
+    - plans projects and assigns work
+    - works on assigned tasks
+    x-enum-varnames:
+    - RoleSuperAdmin
+    - RoleOrgAdmin
+    - RoleProjectManager
+    - RoleTeamMember
+  dto.ErrorBody:
+    properties:
+      code:
+        type: string
+      fields:
+        additionalProperties:
+          type: string
+        description: Fields maps a field name to its problem. Only set for validation
+          errors.
+        type: object
+      message:
+        type: string
+      requestId:
+        description: matches request_id in the server logs
+        type: string
+    type: object
+  dto.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/dto.ErrorBody'
+    type: object
+  dto.HealthResponse:
+    properties:
+      database:
+        type: string
+      status:
+        type: string
+    type: object
+  dto.LoginRequest:
+    properties:
+      email:
+        example: admin@acme.test
+        maxLength: 254
+        type: string
+      password:
+        maxLength: 200
+        type: string
+      rememberMe:
+        type: boolean
+    required:
+    - email
+    - password
+    type: object
+  dto.LoginResponse:
+    properties:
+      expiresAt:
+        type: string
+      token:
+        type: string
+      user:
+        $ref: '#/definitions/dto.UserResponse'
+    type: object
+  dto.OrganizationResponse:
+    properties:
+      address:
+        type: string
+      code:
+        type: string
+      contactEmail:
+        type: string
+      contactName:
+        type: string
+      contactPhone:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      website:
+        type: string
+    type: object
+  dto.OrganizationSummary:
+    properties:
+      code:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  dto.TenantTotalsResponse:
+    properties:
+      active:
+        type: integer
+      inactive:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.UserResponse:
+    properties:
+      email:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      jobTitle:
+        type: string
+      organization:
+        allOf:
+        - $ref: '#/definitions/dto.OrganizationSummary'
+        description: null for a Super Admin
+      permissions:
+        items:
+          $ref: '#/definitions/domain.Permission'
+        type: array
+      phone:
+        type: string
+      role:
+        $ref: '#/definitions/domain.Role'
+    type: object
+info:
+  contact: {}
+  description: 'Multi-tenant project and task management. Sign in first, then click
+    Authorize and enter: Bearer <token>'
+  title: ProjectSphere API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Email and password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LoginResponse'
+        "401":
+          description: Wrong email or password
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Account or organization is inactive
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Invalid fields
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too many attempts
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Sign in
+      tags:
+      - Authentication
+  /auth/logout:
+    post:
+      responses:
+        "204":
+          description: No Content
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Sign out on every device
+      tags:
+      - Authentication
+  /auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Current user profile
+      tags:
+      - Authentication
+  /health:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HealthResponse'
+      summary: Is the server running?
+      tags:
+      - Health
+  /health/ready:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.HealthResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Can the server reach the database?
+      tags:
+      - Health
+  /organization:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OrganizationResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: A Super Admin has no organization
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: My organization
+      tags:
+      - Organization
+  /platform/tenants/totals:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TenantTotalsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Only for the Super Admin
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Number of organizations
+      tags:
+      - Platform
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

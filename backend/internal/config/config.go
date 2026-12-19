@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"strconv"
+	"strings"
 
 	"github.com/joho/godotenv"
 )
@@ -21,12 +22,19 @@ const (
 	EnvProduction  = "production"
 )
 
+// minSecretLength keeps the token signature impossible to guess.
+const minSecretLength = 32
+
 // Config holds every setting the application needs.
 type Config struct {
 	AppEnv      string     // development, test or production
 	Port        string     // port the API listens on
 	LogLevel    slog.Level // debug, info, warn or error
 	DatabaseURL string     // PostgreSQL connection string
+	JWTSecret   string     // signs the login tokens
+
+	// TrustedProxies may report the visitor's real IP address.
+	TrustedProxies []string
 }
 
 // Load reads the .env file (when there is one), then the environment, and
@@ -42,8 +50,14 @@ func Load() (Config, error) {
 		AppEnv:      getEnv("APP_ENV", EnvDevelopment),
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
+		JWTSecret:   os.Getenv("JWT_SECRET"),
 	}
 
+	if proxies := os.Getenv("TRUSTED_PROXIES"); proxies != "" {
+		for proxy := range strings.SplitSeq(proxies, ",") {
+			cfg.TrustedProxies = append(cfg.TrustedProxies, strings.TrimSpace(proxy))
+		}
+	}
 	if err := cfg.LogLevel.UnmarshalText([]byte(getEnv("LOG_LEVEL", "info"))); err != nil {
 		return Config{}, fmt.Errorf("LOG_LEVEL is invalid: %w", err)
 	}
@@ -66,6 +80,9 @@ func (c Config) validate() error {
 	}
 	if c.DatabaseURL == "" {
 		return errors.New("DATABASE_URL is required: copy backend/.env.example to backend/.env and fill it in")
+	}
+	if len(c.JWTSecret) < minSecretLength {
+		return fmt.Errorf("JWT_SECRET must have at least %d characters, see backend/.env.example", minSecretLength)
 	}
 	return nil
 }

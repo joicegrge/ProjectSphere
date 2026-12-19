@@ -2,24 +2,39 @@
 package server
 
 import (
+	"fmt"
 	"log/slog"
 
 	"github.com/gin-gonic/gin"
+	swaggerfiles "github.com/swaggo/files"
+	ginswagger "github.com/swaggo/gin-swagger"
 
+	_ "projectsphere/backend/apidocs" // the generated Swagger documentation
+	"projectsphere/backend/ent"
 	"projectsphere/backend/internal/apperror"
 	"projectsphere/backend/internal/config"
+	"projectsphere/backend/internal/domain"
 	"projectsphere/backend/internal/handlers"
 	"projectsphere/backend/internal/middleware"
+	"projectsphere/backend/internal/repositories"
+	"projectsphere/backend/internal/security"
+	"projectsphere/backend/internal/services"
 )
 
 // NewRouter connects every URL of the API to its handler.
-func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger) *gin.Engine {
+func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *ent.Client) (*gin.Engine, error) {
 	// Gin's own debug output is only useful during development.
 	if cfg.AppEnv != config.EnvDevelopment {
 		gin.SetMode(gin.ReleaseMode)
 	}
 
 	router := gin.New()
+
+	// Believe the X-Forwarded-For header only from known proxies. Otherwise
+	// anyone could fake their IP address and avoid the login limit.
+	if err := router.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+		return nil, fmt.Errorf("TRUSTED_PROXIES is invalid: %w", err)
+	}
 
 	// Order matters: each middleware wraps the ones after it. The ID comes first
 	// so that every log line has it, and Recovery sits inside Logger so that a
@@ -36,12 +51,42 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger) *gin.Eng
 		_ = c.Error(apperror.NotFound("This endpoint does not exist."))
 	})
 
+	// Build the layers from the inside out: repositories, services, handlers.
+	store := repositories.NewStore(client)
+	authService, err := services.NewAuthService(store, security.NewTokenManager(cfg.JWTSecret))
+	if err != nil {
+		return nil, err
+	}
+
+	health := handlers.NewHealthHandler(log, db)
+	auth := handlers.NewAuthHandler(authService)
+	tenants := handlers.NewTenantHandler(services.NewTenantService(store))
+
+	// Interactive API documentation. Production does not need to publish it.
+	if cfg.AppEnv != config.EnvProduction {
+		router.GET("/swagger/*any", ginswagger.WrapHandler(swaggerfiles.Handler))
+	}
+
 	// Every route lives under /api/v1, so a future v2 can exist next to it.
 	api := router.Group("/api/v1")
 
-	health := handlers.NewHealthHandler(log, db)
+	// Public: no login needed.
 	api.GET("/health", health.Live)
 	api.GET("/health/ready", health.Ready)
+	api.POST("/auth/login", auth.Login)
 
-	return router
+	// Everything registered on "protected" needs a valid token.
+	protected := api.Group("", middleware.Authenticate(authService))
+	protected.POST("/auth/logout", auth.Logout)
+	protected.GET("/auth/me", auth.Me)
+
+	// Platform area: only the Super Admin.
+	platform := protected.Group("/platform", middleware.RequireRole(domain.RoleSuperAdmin))
+	platform.GET("/tenants/totals", tenants.Totals)
+
+	// Tenant area: only members of an organization, limited to their own data.
+	tenantArea := protected.Group("", middleware.RequireTenant())
+	tenantArea.GET("/organization", tenants.Current)
+
+	return router, nil
 }

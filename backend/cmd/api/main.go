@@ -3,6 +3,14 @@
 // main only wires the pieces together, in this order:
 // configuration -> logger -> database -> router -> HTTP server.
 // Business logic never belongs in this file.
+//
+//	@title						ProjectSphere API
+//	@version					1.0
+//	@description				Multi-tenant project and task management. Sign in first, then click Authorize and enter: Bearer <token>
+//	@BasePath					/api/v1
+//	@securityDefinitions.apikey	BearerAuth
+//	@in							header
+//	@name						Authorization
 package main
 
 import (
@@ -62,9 +70,13 @@ func run() error {
 	cancelPing()
 
 	// 4. Build the HTTP server with all routes and middleware.
+	router, err := server.NewRouter(cfg, log, db, database.NewEntClient(db))
+	if err != nil {
+		return err
+	}
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
-		Handler:           server.NewRouter(cfg, log, db),
+		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second, // protects against slow-client attacks
 	}
 

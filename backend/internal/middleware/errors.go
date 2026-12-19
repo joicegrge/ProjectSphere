@@ -48,5 +48,6 @@ func writeError(c *gin.Context, appErr *apperror.Error) {
 		Code:      appErr.Code,
 		Message:   appErr.Message,
 		RequestID: c.GetString(requestIDKey),
+		Fields:    appErr.Fields,
 	}})
 }

@@ -16,15 +16,23 @@ import (
 	"projectsphere/backend/internal/dto"
 )
 
+const testSecret = "only-for-tests-0123456789-abcdefgh"
+
 // fakeDB stands in for PostgreSQL and returns whatever error the test needs.
 type fakeDB struct{ err error }
 
 func (f fakeDB) PingContext(context.Context) error { return f.err }
 
 // newTestRouter builds the real router with a fake database and silent logs.
-func newTestRouter(dbErr error) *gin.Engine {
-	cfg := config.Config{AppEnv: config.EnvTest}
-	return NewRouter(cfg, slog.New(slog.DiscardHandler), fakeDB{err: dbErr})
+func newTestRouter(t *testing.T, dbErr error) *gin.Engine {
+	t.Helper()
+	cfg := config.Config{AppEnv: config.EnvTest, JWTSecret: testSecret}
+	// These tests never reach the database, so they need no Ent client.
+	router, err := NewRouter(cfg, slog.New(slog.DiscardHandler), fakeDB{err: dbErr}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return router
 }
 
 // get sends a GET request straight to the router, without a network.
@@ -54,7 +62,7 @@ func TestRoutes(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			rec := get(newTestRouter(tt.dbErr), tt.path)
+			rec := get(newTestRouter(t, tt.dbErr), tt.path)
 
 			if rec.Code != tt.wantStatus {
 				t.Fatalf("status = %d, want %d", rec.Code, tt.wantStatus)
@@ -83,7 +91,7 @@ func TestRoutes(t *testing.T) {
 // TestUnexpectedFailuresAreHidden checks that plain errors and panics both
 // become a generic 500 response.
 func TestUnexpectedFailuresAreHidden(t *testing.T) {
-	router := newTestRouter(nil)
+	router := newTestRouter(t, nil)
 	router.GET("/error", func(c *gin.Context) { _ = c.Error(errors.New("secret")) })
 	router.GET("/panic", func(*gin.Context) { panic("secret") })
 

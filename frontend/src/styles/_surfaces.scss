@@ -1,0 +1,95 @@
+// Cards, page layout and small helpers that many pages share.
+
+.card {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px rgb(15 30 46 / 6%);
+
+  // For content that brings its own spacing, such as tables
+  &--flush {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  &__heading {
+    margin: 0 0 var(--space-4);
+    font-size: 1rem;
+  }
+}
+
+// Puts cards next to each other, as many as fit
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+// List of "label: value" lines
+.details {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  font-size: 0.875rem;
+
+  dt {
+    color: var(--color-muted);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dialog-text {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+// Grey bar in place of text that is still loading
+.skeleton {
+  display: block;
+  width: 70%;
+  height: 0.875rem;
+  border-radius: var(--radius-control);
+  background: var(--color-neutral-soft);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+// Text for screen readers only
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Respect people who switched animations off in their system
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

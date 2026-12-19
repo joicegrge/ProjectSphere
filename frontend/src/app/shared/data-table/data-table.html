@@ -1,0 +1,76 @@
+@if (error()) {
+  <app-empty-state icon="alert" heading="This list could not be loaded" [text]="error()">
+    <button class="button button--secondary" type="button" (click)="retry.emit()">Try again</button>
+  </app-empty-state>
+} @else if (!loading() && rows().length === 0) {
+  <app-empty-state [heading]="emptyHeading()" [text]="emptyText()">
+    <ng-content select="[emptyAction]" />
+  </app-empty-state>
+} @else {
+  <!-- The roles keep the table meaning on phones, where CSS turns rows into cards -->
+  <table class="table" role="table" [attr.aria-busy]="loading()">
+    <caption class="visually-hidden">
+      {{
+        caption()
+      }}
+    </caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        @for (column of columns(); track column.key) {
+          <th
+            scope="col"
+            role="columnheader"
+            [class.table__sortable]="column.sortable"
+            [attr.aria-sort]="ariaSort(column)"
+          >
+            @if (column.sortable) {
+              <button class="table__sort" type="button" (click)="toggleSort(column.key)">
+                {{ column.label }}
+                <span class="table__arrow" aria-hidden="true">
+                  @switch (ariaSort(column)) {
+                    @case ('ascending') {
+                      ↑
+                    }
+                    @case ('descending') {
+                      ↓
+                    }
+                    @default {
+                      ↕
+                    }
+                  }
+                </span>
+              </button>
+            } @else {
+              {{ column.label }}
+            }
+          </th>
+        }
+      </tr>
+    </thead>
+
+    <tbody role="rowgroup">
+      @if (loading() && rows().length === 0) {
+        @for (row of placeholderRows; track row) {
+          <tr role="row">
+            @for (column of columns(); track column.key) {
+              <td role="cell"><span class="skeleton"></span></td>
+            }
+          </tr>
+        }
+      }
+      @for (row of rows(); track row.id) {
+        <tr role="row">
+          @for (column of columns(); track column.key) {
+            <td role="cell" [attr.data-label]="column.label">
+              @if (templates().get(column.key); as template) {
+                <ng-container *ngTemplateOutlet="template; context: { $implicit: row }" />
+              } @else {
+                {{ column.text?.(row) || '—' }}
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+}

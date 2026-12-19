@@ -18,13 +18,25 @@
   --color-accent: #4fc3f7; // light blue on navy
   --color-on-navy: #ffffff;
   --color-on-navy-muted: #c3d3e2;
-  --color-success-text: #0f6b4a; // readable green for text
+
+  // Dark text and pale background for each kind of message
+  --color-success-text: #0f6b4a;
+  --color-success-soft: #e3f7ef;
+  --color-warning-text: #8a5300;
+  --color-warning-soft: #fdf1dc;
+  --color-danger-text: #a8322a;
+  --color-danger-soft: #fbe9e7;
+  --color-info-soft: #e6eff8;
+  --color-neutral-soft: #eceef1;
 
   --focus-ring: 0 0 0 3px rgb(37 98 191 / 20%);
 
   --radius-control: 4px; // inputs and buttons
   --radius-card: 6px;
-  --control-height: 44px; // login; pages inside the app use 38px
+  // Login size of buttons and inputs. The app shell sets smaller values.
+  --control-height: 44px;
+  --control-font-size: 1rem;
+  --sidebar-width: 15.5rem;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;

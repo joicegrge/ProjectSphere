@@ -1,6 +1,7 @@
 // Global styles. Styles for one component belong in that component's own file.
 @use 'styles/tokens';
 @use 'styles/controls';
+@use 'styles/surfaces';
 
 *,
 *::before,
@@ -29,11 +30,4 @@ input,
 select,
 textarea {
   font: inherit;
-}
-
-// Standard width and spacing of a page after login
-.page {
-  max-width: 75rem;
-  margin: 0 auto;
-  padding: var(--space-6) var(--space-5);
 }

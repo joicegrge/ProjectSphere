@@ -1,10 +1,15 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-/** Root component. It only hosts the router, which displays the current page. */
+import { ToastOutlet } from './shared/toast/toast-outlet';
+
+/** Root component. It hosts the current page and the messages on top of it. */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: '<router-outlet />',
+  imports: [RouterOutlet, ToastOutlet],
+  template: `
+    <router-outlet />
+    <app-toast-outlet />
+  `,
 })
 export class App {}

@@ -1,0 +1,27 @@
+.dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: 0 1.25rem 3rem rgb(15 30 46 / 25%);
+
+  &::backdrop {
+    background: rgb(15 30 46 / 45%);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+}

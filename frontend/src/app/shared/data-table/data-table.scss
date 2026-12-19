@@ -1,0 +1,114 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  // Old rows stay visible but pale while new ones are loading
+  &[aria-busy='true'] tbody {
+    opacity: 0.6;
+  }
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  th {
+    color: var(--color-muted);
+    background: var(--color-canvas);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: var(--color-canvas);
+  }
+
+  &__sort {
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background: none;
+    font-weight: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-ink);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+  }
+
+  [aria-sort='ascending'] &__sort,
+  [aria-sort='descending'] &__sort {
+    color: var(--color-navy);
+  }
+}
+
+// Phones: each row becomes a card with "label: value" lines
+@media (max-width: 719.98px) {
+  .table,
+  .table thead,
+  .table tbody {
+    display: block;
+  }
+
+  // The header shrinks to a line of sort buttons
+  .table thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-canvas);
+  }
+
+  .table th {
+    padding: 0;
+    border: 0;
+  }
+
+  .table th:not(.table__sortable) {
+    display: none;
+  }
+
+  .table tbody tr {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--space-3);
+    align-items: center;
+    padding: 0;
+    border: 0;
+
+    &[data-label]::before {
+      color: var(--color-muted);
+      font-size: 0.8125rem;
+      content: attr(data-label);
+    }
+  }
+}

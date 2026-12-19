@@ -1,0 +1,48 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.125rem var(--space-2);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+
+  // Coloured dot in front of the text
+  &::before {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: currentcolor;
+    content: '';
+  }
+
+  &--success {
+    color: var(--color-success-text);
+    background: var(--color-success-soft);
+
+    &::before {
+      background: var(--color-active);
+    }
+  }
+
+  &--info {
+    color: var(--color-navy-hover);
+    background: var(--color-info-soft);
+  }
+
+  &--warning {
+    color: var(--color-warning-text);
+    background: var(--color-warning-soft);
+  }
+
+  &--danger {
+    color: var(--color-danger-text);
+    background: var(--color-danger-soft);
+  }
+
+  &--neutral {
+    color: var(--color-muted);
+    background: var(--color-neutral-soft);
+  }
+}

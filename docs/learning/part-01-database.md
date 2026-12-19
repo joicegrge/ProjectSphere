@@ -2,7 +2,7 @@
 
 ## What was built
 
-12 tables, the SQL migration that creates them, sample data for two organizations, and
+12 tables, the SQL migration that creates them, sample users for two organizations, and
 tests that run on a real PostgreSQL. The picture is in [er-diagram.md](../er-diagram.md).
 
 ## How a table is made
@@ -83,7 +83,9 @@ backups slow. We store the file on disk and its details in `attachments`.
 
 ## Try it yourself
 
-1. In pgAdmin, run the query below on `projectsphere`, and explain each join.
+1. Once you have created a few projects and tasks in the application (from Part 7), run
+   the query below in pgAdmin on `projectsphere`, and explain each join. Until then it
+   returns no rows.
    ```sql
    SELECT t.name AS organization, p.name AS project, k.title, k.status, u.full_name
    FROM tasks k

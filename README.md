@@ -17,7 +17,7 @@ with each organization's data kept separate.
 
 1. Create the database and `backend/.env` by following
    [docs/database-setup.md](docs/database-setup.md).
-2. Create the tables, load the sample data and start the API:
+2. Create the tables, load the sample users and start the API:
    ```
    cd backend
    go run ./cmd/migrate up
@@ -49,7 +49,8 @@ Settings are read from `backend/.env` or from environment variables.
 
 ## Sample users
 
-`go run ./cmd/seed` creates these accounts. They all use `SEED_PASSWORD`.
+`go run ./cmd/seed` creates these accounts. They all use `SEED_PASSWORD`. It creates no
+projects or tasks: enter your own in the application.
 
 | Role | Acme Technologies | Globex Solutions |
 |---|---|---|

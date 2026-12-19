@@ -1,5 +1,6 @@
 // Command seed fills an empty development database with sample data: a Super
-// Admin and two organizations. Two are needed to show that tenants are isolated.
+// Admin and two organizations with their users. Two organizations are needed to show
+// that tenants are isolated. No projects or tasks are created: enter those yourself.
 //
 //	go run ./cmd/seed
 package main

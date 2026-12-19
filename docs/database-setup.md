@@ -54,7 +54,8 @@ Set `JWT_SECRET` too. The comment above it in the file shows how to create one.
 Start the API with `go run ./cmd/api` in `backend`. It should print
 `database connected`.
 
-Then create the tables and load the sample data:
+Then create the tables and load the sample users (no projects or tasks, you enter those
+in the application):
 
 ```
 go run ./cmd/migrate up

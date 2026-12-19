@@ -18,7 +18,7 @@ Angular, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL.
 backend/
   cmd/api/               entry point, wiring only
   cmd/migrate/           applies and creates migrations
-  cmd/seed/              sample data for development
+  cmd/seed/              sample organizations and users (no projects or tasks)
   internal/
     config/              environment settings
     logger/              structured logging
@@ -107,7 +107,7 @@ Say what a block is for and why it exists. Do not repeat what the code already s
 |---|---|---|
 | Run API | backend | `go run ./cmd/api` |
 | Apply migrations | backend | `go run ./cmd/migrate up` |
-| Load sample data | backend | `go run ./cmd/seed` |
+| Load sample users | backend | `go run ./cmd/seed` |
 | Update Swagger | backend | `go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -q -g cmd/api/main.go -d ./ -o apidocs --exclude ent,migrations --parseInternal` |
 | Test API | backend | `go vet ./...` then `go test ./...` |
 | Format API | backend | `gofmt -w .` |

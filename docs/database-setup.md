@@ -45,6 +45,8 @@ DATABASE_URL=postgres://projectsphere_app:CHANGE_ME@localhost:5432/projectsphere
                         user              password  host      port database
 ```
 
+Set `JWT_SECRET` too. The comment above it in the file shows how to create one.
+
 `.env` is ignored by Git. Do not share it or paste the password into a chat.
 
 ## 4. Check it

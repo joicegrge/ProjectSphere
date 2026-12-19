@@ -24,17 +24,18 @@ backend/
     logger/              structured logging
     database/            PostgreSQL connection, transactions, migrator
     domain/              roles, statuses, priorities and permissions
-    security/            password hashing
+    security/            password hashing, login tokens, login limit
     testdb/              real, empty database for each test
     server/              router: every URL is listed here
     middleware/          code that runs around every request
     handlers/            HTTP: read request, call service, write response
-    services/            business rules and permissions   (from Part 2)
-    repositories/        Ent database queries            (from Part 2)
+    services/            business rules and permissions
+    repositories/        Ent database queries
     dto/                 JSON request and response shapes
     apperror/            errors that are safe to show to clients
   ent/schema/            database tables (the rest of ent/ is generated)
   migrations/            versioned SQL files
+  apidocs/               generated Swagger documentation
 frontend/src/
   app/core/              app-wide models, services, guards, interceptors
   app/shared/            reusable components             (from Part 4)
@@ -62,6 +63,8 @@ docs/                    requirements, setup, lessons, diagrams
 - Requests flow one way: handler -> service -> repository -> Ent.
 - Handlers report failures with `c.Error(err)`. Only `middleware/errors.go`
   writes error responses.
+- Get the tenant only with `middleware.CurrentTenantID(c)`. Register tenant routes on
+  `tenantArea` and Super Admin routes on `platform` in `router.go`.
 - Use `apperror` for expected failures. Any other error becomes a generic 500.
 - Use `database.WithTx` when one action writes to more than one table.
 - After changing `ent/schema`: run `go generate ./ent`, then
@@ -86,6 +89,7 @@ Say what a block is for and why it exists. Do not repeat what the code already s
 | Run API | backend | `go run ./cmd/api` |
 | Apply migrations | backend | `go run ./cmd/migrate up` |
 | Load sample data | backend | `go run ./cmd/seed` |
+| Update Swagger | backend | `go run github.com/swaggo/swag/cmd/swag@v1.16.6 init -q -g cmd/api/main.go -d ./ -o apidocs --exclude ent,migrations --parseInternal` |
 | Test API | backend | `go vet ./...` then `go test ./...` |
 | Format API | backend | `gofmt -w .` |
 | Run app | frontend | `npm start` |

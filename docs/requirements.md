@@ -18,13 +18,13 @@ only when the feature works and was tested.
 
 ## Part 2: Authentication and security (backend)
 - [x] Secure password hashing
-- [ ] Login, logout and JWT authentication
-- [ ] Current-user profile
-- [ ] Four roles: Super Admin, Organization Admin, Project Manager, Team Member
-- [ ] Tenant taken only from the authenticated server-side context
-- [ ] Deactivated tenants and users lose access
-- [ ] Security tests for roles and tenant isolation
-- [ ] OpenAPI/Swagger documentation started
+- [x] Login, logout and JWT authentication
+- [x] Current-user profile
+- [x] Four roles: Super Admin, Organization Admin, Project Manager, Team Member
+- [x] Tenant taken only from the authenticated server-side context
+- [x] Deactivated tenants and users lose access
+- [x] Security tests for roles and tenant isolation (extended in every later part)
+- [x] OpenAPI/Swagger documentation started
 
 ## Part 3: Login page
 - [ ] One common login page with a validated reactive form

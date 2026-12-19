@@ -42,6 +42,8 @@ Settings are read from `backend/.env` or from environment variables.
 | `PORT` | `8080` | Port of the API |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `DATABASE_URL` | none, required | PostgreSQL connection string |
+| `JWT_SECRET` | none, required | Signs the login tokens, at least 32 characters |
+| `TRUSTED_PROXIES` | none | Proxies that may report the visitor's IP address |
 | `TEST_DATABASE_URL` | none | Separate database for automated tests |
 | `SEED_PASSWORD` | none | Password of the sample users, development only |
 
@@ -59,10 +61,8 @@ The Super Admin is `superadmin@projectsphere.test` and belongs to no organizatio
 
 ## API
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/v1/health` | Is the server running? |
-| GET | `/api/v1/health/ready` | Can it also reach the database? |
+Run the API and open http://localhost:8080/swagger/index.html for the interactive
+documentation. The same content is in [swagger.yaml](backend/apidocs/swagger.yaml).
 
 ## Tests
 

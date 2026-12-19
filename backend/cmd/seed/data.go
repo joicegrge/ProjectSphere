@@ -112,12 +112,12 @@ func seedPlatform(ctx context.Context, tx *ent.Tx, passwordHash string) error {
 	}
 
 	return tx.PlatformSetting.CreateBulk(
-		tx.PlatformSetting.Create().SetKey("platform_name").SetValue("ProjectSphere").
-			SetDescription("Name shown across the platform"),
-		tx.PlatformSetting.Create().SetKey("support_email").SetValue("support@projectsphere.test").
-			SetDescription("Address shown to users who need help"),
-		tx.PlatformSetting.Create().SetKey("max_upload_mb").SetValue("10").
+		tx.PlatformSetting.Create().SetKey(domain.SettingSupportEmail).SetValue("support@projectsphere.test").
+			SetDescription("Address shown on the login page"),
+		tx.PlatformSetting.Create().SetKey(domain.SettingMaxUploadMB).SetValue("10").
 			SetDescription("Largest allowed file upload, in megabytes"),
+		tx.PlatformSetting.Create().SetKey(domain.SettingSessionHours).SetValue("8").
+			SetDescription("Length of a login without \"Remember me\", in hours"),
 	).Exec(ctx)
 }
 

@@ -1,5 +1,13 @@
 basePath: /api/v1
 definitions:
+  domain.AccountStatus:
+    enum:
+    - active
+    - inactive
+    type: string
+    x-enum-varnames:
+    - AccountActive
+    - AccountInactive
   domain.Permission:
     enum:
     - project.create
@@ -37,6 +45,32 @@ definitions:
     - PermCommentCreate
     - PermFileUpload
     - PermAuditView
+  domain.Priority:
+    enum:
+    - low
+    - medium
+    - high
+    - urgent
+    type: string
+    x-enum-varnames:
+    - PriorityLow
+    - PriorityMedium
+    - PriorityHigh
+    - PriorityUrgent
+  domain.ProjectStatus:
+    enum:
+    - planning
+    - active
+    - on_hold
+    - completed
+    - cancelled
+    type: string
+    x-enum-varnames:
+    - ProjectPlanning
+    - ProjectActive
+    - ProjectOnHold
+    - ProjectCompleted
+    - ProjectCancelled
   domain.Role:
     enum:
     - super_admin
@@ -59,6 +93,47 @@ definitions:
     - RoleOrgAdmin
     - RoleProjectManager
     - RoleTeamMember
+  dto.ActivityPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.ActivityResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
+  dto.ActivityResponse:
+    properties:
+      action:
+        example: tenant.created
+        type: string
+      actor:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      organization:
+        description: empty for platform actions
+        type: string
+    type: object
+  dto.ApproveSupportRequest:
+    properties:
+      hours:
+        enum:
+        - 1
+        - 4
+        - 24
+        - 72
+        type: integer
+    required:
+    - hours
+    type: object
   dto.ErrorBody:
     properties:
       code:
@@ -138,6 +213,176 @@ definitions:
         type: string
       name:
         type: string
+    type: object
+  dto.PublicInfoResponse:
+    properties:
+      supportEmail:
+        type: string
+    type: object
+  dto.RegisterTenantRequest:
+    properties:
+      adminEmail:
+        maxLength: 254
+        type: string
+      adminName:
+        maxLength: 100
+        type: string
+      adminPassword:
+        type: string
+      code:
+        example: acme-labs
+        maxLength: 50
+        type: string
+      contactPhone:
+        maxLength: 30
+        type: string
+      name:
+        maxLength: 150
+        type: string
+    required:
+    - adminEmail
+    - adminName
+    - adminPassword
+    - code
+    - name
+    type: object
+  dto.SettingsDTO:
+    properties:
+      maxUploadMb:
+        maximum: 50
+        minimum: 1
+        type: integer
+      sessionHours:
+        maximum: 24
+        minimum: 1
+        type: integer
+      supportEmail:
+        maxLength: 254
+        type: string
+    required:
+    - maxUploadMb
+    - sessionHours
+    - supportEmail
+    type: object
+  dto.StatusRequest:
+    properties:
+      status:
+        allOf:
+        - $ref: '#/definitions/domain.AccountStatus'
+        enum:
+        - active
+        - inactive
+    required:
+    - status
+    type: object
+  dto.SupportGrantPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.SupportGrantResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
+  dto.SupportGrantResponse:
+    properties:
+      createdAt:
+        type: string
+      expiresAt:
+        type: string
+      id:
+        type: string
+      organization:
+        $ref: '#/definitions/dto.OrganizationSummary'
+      reason:
+        type: string
+      requestedBy:
+        type: string
+      status:
+        enum:
+        - pending
+        - approved
+        - rejected
+        - revoked
+        - expired
+        type: string
+    type: object
+  dto.SupportProjectResponse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      priority:
+        $ref: '#/definitions/domain.Priority'
+      status:
+        $ref: '#/definitions/domain.ProjectStatus'
+    type: object
+  dto.SupportRequest:
+    properties:
+      organizationId:
+        type: string
+      reason:
+        maxLength: 500
+        type: string
+    required:
+    - organizationId
+    - reason
+    type: object
+  dto.SupportViewResponse:
+    properties:
+      expiresAt:
+        type: string
+      newestProjects:
+        items:
+          $ref: '#/definitions/dto.SupportProjectResponse'
+        type: array
+      organization:
+        $ref: '#/definitions/dto.OrganizationSummary'
+      projects:
+        type: integer
+      tasks:
+        type: integer
+      users:
+        type: integer
+    type: object
+  dto.TenantPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.TenantResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
+  dto.TenantResponse:
+    properties:
+      code:
+        type: string
+      contactEmail:
+        type: string
+      contactName:
+        type: string
+      contactPhone:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      status:
+        $ref: '#/definitions/domain.AccountStatus'
     type: object
   dto.TenantTotalsResponse:
     properties:
@@ -297,6 +542,320 @@ paths:
       summary: My organization
       tags:
       - Organization
+  /platform/activity:
+    get:
+      parameters:
+      - enum:
+        - organizations
+        - sign_ins
+        - support
+        - settings
+        in: query
+        name: category
+        type: string
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ActivityPage'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Platform activity
+      tags:
+      - Platform
+  /platform/settings:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SettingsDTO'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Platform settings
+      tags:
+      - Platform
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: All settings
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SettingsDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SettingsDTO'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change the platform settings
+      tags:
+      - Platform
+  /platform/support-access:
+    get:
+      parameters:
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SupportGrantPage'
+      security:
+      - BearerAuth: []
+      summary: My support access requests
+      tags:
+      - Support access
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization and reason
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SupportRequest'
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Already requested, or organization inactive
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Request support access
+      tags:
+      - Support access
+  /platform/support-access/{id}/end:
+    post:
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: End my support access
+      tags:
+      - Support access
+  /platform/support-access/{id}/workspace:
+    get:
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SupportViewResponse'
+        "403":
+          description: Not approved, expired or ended
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: View an organization with approved access
+      tags:
+      - Support access
+  /platform/tenants:
+    get:
+      parameters:
+      - enum:
+        - asc
+        - desc
+        in: query
+        name: direction
+        type: string
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      - in: query
+        maxLength: 100
+        name: search
+        type: string
+      - enum:
+        - name
+        - status
+        - createdAt
+        in: query
+        name: sort
+        type: string
+      - enum:
+        - active
+        - inactive
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TenantPage'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List organizations
+      tags:
+      - Platform
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization and administrator
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterTenantRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TenantResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Code or email already used
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Register an organization
+      tags:
+      - Platform
+  /platform/tenants/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organization ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TenantResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Activate or deactivate an organization
+      tags:
+      - Platform
   /platform/tenants/totals:
     get:
       produces:
@@ -306,10 +865,6 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/dto.TenantTotalsResponse'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/dto.ErrorResponse'
         "403":
           description: Only for the Super Admin
           schema:
@@ -319,6 +874,127 @@ paths:
       summary: Number of organizations
       tags:
       - Platform
+  /public/info:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PublicInfoResponse'
+      summary: Public platform information
+      tags:
+      - Platform
+  /support-access:
+    get:
+      parameters:
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SupportGrantPage'
+        "403":
+          description: Only for the Organization Admin
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Support access requests for my organization
+      tags:
+      - Support access
+  /support-access/{id}/approve:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'Duration: 1, 4, 24 or 72 hours'
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ApproveSupportRequest'
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Approve a support access request
+      tags:
+      - Support access
+  /support-access/{id}/reject:
+    post:
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reject a support access request
+      tags:
+      - Support access
+  /support-access/{id}/revoke:
+    post:
+      parameters:
+      - description: Request ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: End an approved support access
+      tags:
+      - Support access
 securityDefinitions:
   BearerAuth:
     in: header

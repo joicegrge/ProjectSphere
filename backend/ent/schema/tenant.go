@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"regexp"
-
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
@@ -10,9 +8,6 @@ import (
 
 	"projectsphere/backend/internal/domain"
 )
-
-// tenantCode allows lowercase words joined by hyphens, such as "acme-labs".
-var tenantCode = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
 // Tenant is one organization that uses the platform.
 type Tenant struct{ ent.Schema }
@@ -27,7 +22,7 @@ func (Tenant) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("name").NotEmpty().MaxLen(150),
 		// Unique identifier that people can read. It never changes.
-		field.String("code").Match(tenantCode).MaxLen(50).Unique().Immutable(),
+		field.String("code").Match(domain.TenantCode).MaxLen(50).Unique().Immutable(),
 		field.String("contact_name").NotEmpty().MaxLen(100),
 		field.String("contact_email").NotEmpty().MaxLen(254),
 		field.String("contact_phone").MaxLen(30).Default(""),

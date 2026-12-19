@@ -53,6 +53,14 @@ func NotFound(message string) *Error {
 	return New(http.StatusNotFound, "not_found", message)
 }
 
+// Conflict is used when the request does not fit the current data, for example when
+// an email is already taken. Fields may name the form fields that cause it.
+func Conflict(message string, fields map[string]string) *Error {
+	err := New(http.StatusConflict, "conflict", message)
+	err.Fields = fields
+	return err
+}
+
 // Unavailable is used when something we depend on, like the database, is down.
 func Unavailable(message string) *Error {
 	return New(http.StatusServiceUnavailable, "service_unavailable", message)

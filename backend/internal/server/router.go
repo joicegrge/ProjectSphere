@@ -53,14 +53,18 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 
 	// Build the layers from the inside out: repositories, services, handlers.
 	store := repositories.NewStore(client)
-	authService, err := services.NewAuthService(store, security.NewTokenManager(cfg.JWTSecret))
+	settingsService := services.NewSettingsService(store)
+	tenantService := services.NewTenantService(store)
+	authService, err := services.NewAuthService(store, security.NewTokenManager(cfg.JWTSecret), settingsService)
 	if err != nil {
 		return nil, err
 	}
 
 	health := handlers.NewHealthHandler(log, db)
 	auth := handlers.NewAuthHandler(authService)
-	tenants := handlers.NewTenantHandler(services.NewTenantService(store))
+	tenants := handlers.NewTenantHandler(tenantService)
+	platformPages := handlers.NewPlatformHandler(tenantService, settingsService, services.NewActivityService(store))
+	support := handlers.NewSupportHandler(services.NewSupportService(store))
 
 	// Interactive API documentation. Production does not need to publish it.
 	if cfg.AppEnv != config.EnvProduction {
@@ -74,6 +78,7 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	api.GET("/health", health.Live)
 	api.GET("/health/ready", health.Ready)
 	api.POST("/auth/login", auth.Login)
+	api.GET("/public/info", platformPages.PublicInfo)
 
 	// Everything registered on "protected" needs a valid token.
 	protected := api.Group("", middleware.Authenticate(authService))
@@ -82,11 +87,28 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 
 	// Platform area: only the Super Admin.
 	platform := protected.Group("/platform", middleware.RequireRole(domain.RoleSuperAdmin))
-	platform.GET("/tenants/totals", tenants.Totals)
+	platform.GET("/tenants/totals", platformPages.Totals)
+	platform.GET("/tenants", platformPages.ListTenants)
+	platform.POST("/tenants", platformPages.RegisterTenant)
+	platform.PATCH("/tenants/:id/status", platformPages.SetTenantStatus)
+	platform.GET("/settings", platformPages.GetSettings)
+	platform.PUT("/settings", platformPages.UpdateSettings)
+	platform.GET("/activity", platformPages.Activity)
+	platform.GET("/support-access", support.ListOwn)
+	platform.POST("/support-access", support.Request)
+	platform.POST("/support-access/:id/end", support.End)
+	platform.GET("/support-access/:id/workspace", support.View)
 
 	// Tenant area: only members of an organization, limited to their own data.
 	tenantArea := protected.Group("", middleware.RequireTenant())
 	tenantArea.GET("/organization", tenants.Current)
+
+	// Only the Organization Admin.
+	orgAdmin := tenantArea.Group("", middleware.RequireRole(domain.RoleOrgAdmin))
+	orgAdmin.GET("/support-access", support.ListForTenant)
+	orgAdmin.POST("/support-access/:id/approve", support.Approve)
+	orgAdmin.POST("/support-access/:id/reject", support.Reject)
+	orgAdmin.POST("/support-access/:id/revoke", support.Revoke)
 
 	return router, nil
 }

@@ -44,26 +44,3 @@ func (h *TenantHandler) Current(c *gin.Context) {
 		Website:             tenant.Website,
 	})
 }
-
-// Totals returns the number of organizations on the platform.
-//
-//	@Summary	Number of organizations
-//	@Tags		Platform
-//	@Security	BearerAuth
-//	@Produce	json
-//	@Success	200	{object}	dto.TenantTotalsResponse
-//	@Failure	401	{object}	dto.ErrorResponse
-//	@Failure	403	{object}	dto.ErrorResponse	"Only for the Super Admin"
-//	@Router		/platform/tenants/totals [get]
-func (h *TenantHandler) Totals(c *gin.Context) {
-	totals, err := h.tenants.Totals(c.Request.Context())
-	if err != nil {
-		_ = c.Error(err)
-		return
-	}
-	c.JSON(http.StatusOK, dto.TenantTotalsResponse{
-		Total:    totals.Active + totals.Inactive,
-		Active:   totals.Active,
-		Inactive: totals.Inactive,
-	})
-}

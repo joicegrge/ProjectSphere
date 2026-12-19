@@ -17,8 +17,8 @@ import (
 )
 
 const (
-	// How long a login lasts without and with "Remember me".
-	sessionLifetime    = 8 * time.Hour
+	// How long a login lasts with "Remember me". Without it, the platform setting
+	// decides.
 	rememberedLifetime = 7 * 24 * time.Hour
 
 	// Limits for guessing passwords. The first is for one account from one
@@ -32,6 +32,7 @@ const (
 type AuthService struct {
 	store         *repositories.Store
 	tokens        *security.TokenManager
+	settings      *SettingsService
 	accountLimit  *security.AttemptLimiter
 	addressLimit  *security.AttemptLimiter
 	unknownUserPW string // hash that is checked when the email does not exist
@@ -59,7 +60,7 @@ type Profile struct {
 }
 
 // NewAuthService creates the service.
-func NewAuthService(store *repositories.Store, tokens *security.TokenManager) (*AuthService, error) {
+func NewAuthService(store *repositories.Store, tokens *security.TokenManager, settings *SettingsService) (*AuthService, error) {
 	unknownUserPW, err := security.HashPassword("no user has this password")
 	if err != nil {
 		return nil, err
@@ -67,6 +68,7 @@ func NewAuthService(store *repositories.Store, tokens *security.TokenManager) (*
 	return &AuthService{
 		store:         store,
 		tokens:        tokens,
+		settings:      settings,
 		accountLimit:  security.NewAttemptLimiter(maxAttemptsPerAccount, attemptWindow),
 		addressLimit:  security.NewAttemptLimiter(maxAttemptsPerIP, attemptWindow),
 		unknownUserPW: unknownUserPW,
@@ -116,7 +118,11 @@ func (s *AuthService) Login(ctx context.Context, input LoginInput) (*Session, er
 	}
 
 	// 4. Create the token and load the profile.
-	lifetime := sessionLifetime
+	settings, err := s.settings.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	lifetime := time.Duration(settings.SessionHours) * time.Hour
 	if input.RememberMe {
 		lifetime = rememberedLifetime
 	}

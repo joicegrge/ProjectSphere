@@ -39,10 +39,11 @@ backend/
 frontend/src/
   app/core/              app-wide models, services, guards, interceptors
   app/shared/            reusable components
-  app/layout/            top bar, later also the sidebar
+  app/layout/            shell (sidebar and header) and the menu in navigation.ts
   app/features/          one folder per page or module
   styles/_tokens.scss    colours and spacing
   styles/_controls.scss  shared look of buttons, fields and messages
+  styles/_surfaces.scss  cards, grids and helpers
 skills/                  step-by-step guides for common tasks
 docs/                    requirements, setup, lessons, diagrams
 ```
@@ -77,7 +78,13 @@ docs/                    requirements, setup, lessons, diagrams
 - Pages are lazy loaded in `app.routes.ts`.
 - Components never call `HttpClient` directly. They use a service.
 - Failed requests arrive as an `ApiError` from the interceptor. Show `error.message`.
-- Protect every new page with `allowRoles(...)` in `app.routes.ts`.
+- Replace the `comingSoon(...)` route of a page when you build it. Delete the
+  `coming-soon` feature when no route uses it any more.
+- Protect pages with `allowRoles(...)` or `allowPermission(...)`, with the same rule
+  in `layout/navigation.ts`.
+- Use the `shared/` components: `DataTable` for lists, `FormField` and
+  `controlError` for forms, `ConfirmDialog` before risky actions, `ToastService` for
+  results, `StatusBadge` for statuses.
 - Every page that loads data handles loading, error, empty and success.
 - Use the variables in `_tokens.scss`. Never hard-code a colour.
 

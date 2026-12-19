@@ -32,12 +32,12 @@ only when the feature works and was tested.
 - [x] Route guards and redirect by role
 
 ## Part 4: Layout and shared components
-- [ ] Role-based navigation for the Admin and Tenant areas
-- [ ] Reusable tables, forms, dialogs, status indicators and notifications
-- [ ] Responsive on desktop, tablet and mobile
+- [x] Role-based navigation for the Admin and Tenant areas
+- [x] Reusable tables, forms, dialogs, status indicators and notifications
+- [x] Responsive on desktop, tablet and mobile
 
 ## Part 5: Super Admin
-- [ ] Dashboard with the total number of tenants
+- [x] Dashboard with the total number of tenants
 - [ ] Tenant list with name, contact details and status
 - [ ] Register tenants with a unique identifier
 - [ ] Activate and deactivate tenants

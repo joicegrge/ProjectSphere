@@ -1,0 +1,24 @@
+// Global styles. Styles for one component belong in that component's own file.
+@use 'styles/tokens';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+// Form controls do not inherit the page font by default.
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}

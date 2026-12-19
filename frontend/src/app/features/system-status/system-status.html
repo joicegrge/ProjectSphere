@@ -1,0 +1,27 @@
+<main class="status">
+  <h1>ProjectSphere</h1>
+
+  <!-- role="status" makes screen readers announce the result when it changes -->
+  <div role="status">
+    @switch (state()) {
+      @case ('loading') {
+        <p>Checking the connection…</p>
+      }
+      @case ('connected') {
+        <p class="status__message status__message--ok">API and database are connected.</p>
+      }
+      @case ('database-down') {
+        <p class="status__message status__message--error">
+          The API is running, but it cannot reach PostgreSQL. Check DATABASE_URL in backend/.env.
+        </p>
+      }
+      @case ('api-down') {
+        <p class="status__message status__message--error">
+          The API is not reachable. Start the Go server.
+        </p>
+      }
+    }
+  </div>
+
+  <button type="button" [disabled]="state() === 'loading'" (click)="check()">Check again</button>
+</main>

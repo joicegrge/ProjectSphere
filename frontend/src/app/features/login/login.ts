@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { homePath } from '../../core/guards/auth.guards';
 import { ApiError } from '../../core/models/api.models';
 import { AuthService } from '../../core/services/auth.service';
+import { PublicService } from '../../core/services/public.service';
 import { SessionService } from '../../core/services/session.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 import { applyServerErrors, controlError } from '../../shared/form-field/form-errors';
@@ -32,6 +33,8 @@ export class Login {
   protected readonly errorMessage = signal('');
   protected readonly passwordVisible = signal(false);
   protected readonly helpVisible = signal(false);
+  /** Where to get help. Empty until the platform answers, or if it does not. */
+  protected readonly supportEmail = signal('');
 
   /** The form. It has no organization field: the backend finds the tenant. */
   protected readonly form = new FormGroup({
@@ -42,6 +45,15 @@ export class Login {
     password: new FormControl('', { nonNullable: true, validators: Validators.required }),
     rememberMe: new FormControl(false, { nonNullable: true }),
   });
+
+  constructor() {
+    inject(PublicService)
+      .getInfo()
+      .subscribe({
+        next: (info) => this.supportEmail.set(info.supportEmail),
+        error: () => undefined, // the page works without it
+      });
+  }
 
   protected submit(): void {
     if (this.submitting()) {

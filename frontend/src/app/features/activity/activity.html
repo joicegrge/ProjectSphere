@@ -1,0 +1,46 @@
+<app-page-header
+  heading="Activity"
+  text="What happened on the platform. Work inside organizations, such as projects and tasks, stays private to them."
+/>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <label class="visually-hidden" for="activity-category">Filter by kind of activity</label>
+    <select
+      class="field__input toolbar__select"
+      id="activity-category"
+      (change)="onCategory($event)"
+    >
+      <option value="">All activity</option>
+      <option value="organizations">Organizations</option>
+      <option value="sign_ins">Sign-ins</option>
+      <option value="support">Support access</option>
+      <option value="settings">Settings</option>
+    </select>
+  </div>
+
+  <app-data-table
+    caption="Platform activity"
+    emptyHeading="No activity yet"
+    emptyText="Actions on the platform will appear here."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    (retry)="list.reload()"
+  >
+    <ng-template appCell="createdAt" let-row>{{
+      row.createdAt | date: 'd MMM y, h:mm a'
+    }}</ng-template>
+    <ng-template appCell="action" let-row>{{ label(row.action) }}</ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>

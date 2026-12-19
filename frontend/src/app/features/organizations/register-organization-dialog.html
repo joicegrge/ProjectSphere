@@ -1,0 +1,108 @@
+<app-dialog
+  heading="Register organization"
+  [open]="open()"
+  [busy]="saving()"
+  (closed)="closed.emit()"
+>
+  <form novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (errorMessage()) {
+      <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-grid">
+      <app-form-field label="Organization name" for="reg-name" [error]="error('name')">
+        <input
+          class="field__input"
+          id="reg-name"
+          formControlName="name"
+          [attr.aria-invalid]="!!error('name')"
+          [attr.aria-describedby]="error('name') ? 'reg-name-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Organization code"
+        for="reg-code"
+        hint="Short and unique, such as acme-labs. It cannot be changed later."
+        [error]="error('code')"
+      >
+        <input
+          class="field__input"
+          id="reg-code"
+          autocapitalize="none"
+          formControlName="code"
+          [attr.aria-invalid]="!!error('code')"
+          [attr.aria-describedby]="error('code') ? 'reg-code-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field label="Administrator name" for="reg-admin-name" [error]="error('adminName')">
+        <input
+          class="field__input"
+          id="reg-admin-name"
+          autocomplete="off"
+          formControlName="adminName"
+          [attr.aria-invalid]="!!error('adminName')"
+          [attr.aria-describedby]="error('adminName') ? 'reg-admin-name-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Administrator email"
+        for="reg-admin-email"
+        hint="This is also the contact address."
+        [error]="error('adminEmail')"
+      >
+        <input
+          class="field__input"
+          id="reg-admin-email"
+          type="email"
+          autocomplete="off"
+          formControlName="adminEmail"
+          [attr.aria-invalid]="!!error('adminEmail')"
+          [attr.aria-describedby]="error('adminEmail') ? 'reg-admin-email-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Temporary password"
+        for="reg-password"
+        hint="At least 8 characters, with a letter and a number."
+        [error]="error('adminPassword')"
+      >
+        <input
+          class="field__input"
+          id="reg-password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="adminPassword"
+          [attr.aria-invalid]="!!error('adminPassword')"
+          [attr.aria-describedby]="error('adminPassword') ? 'reg-password-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Contact phone"
+        for="reg-phone"
+        [optional]="true"
+        [error]="error('contactPhone')"
+      >
+        <input class="field__input" id="reg-phone" type="tel" formControlName="contactPhone" />
+      </app-form-field>
+    </div>
+
+    <div class="form-actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="saving()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      <button class="button button--primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Registering…' : 'Register' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

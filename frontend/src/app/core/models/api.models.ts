@@ -49,3 +49,102 @@ export interface Organization {
   address: string;
   website: string;
 }
+
+// --- Lists ---
+
+/** One page of a list (Go: dto.PageResponse). */
+export interface Page<T> {
+  items: T[];
+  total: number;
+  /** The first page is 1. */
+  page: number;
+  pageSize: number;
+}
+
+/** Paging part of every list request. */
+export interface PageQuery {
+  page: number;
+  pageSize: number;
+}
+
+export type SortDirection = 'asc' | 'desc';
+
+// --- Platform area (Go: dto/platform.go) ---
+
+export type AccountStatus = 'active' | 'inactive';
+
+/** An organization in the Super Admin's list. */
+export interface Tenant {
+  id: string;
+  name: string;
+  code: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  status: AccountStatus;
+  createdAt: string;
+}
+
+export interface TenantQuery extends PageQuery {
+  search: string;
+  status: '' | AccountStatus;
+  sort: 'name' | 'status' | 'createdAt';
+  direction: SortDirection;
+}
+
+/** An organization together with its first administrator. */
+export interface RegisterTenantRequest {
+  name: string;
+  code: string;
+  contactPhone: string;
+  adminName: string;
+  adminEmail: string;
+  adminPassword: string;
+}
+
+export interface PlatformSettings {
+  supportEmail: string;
+  maxUploadMb: number;
+  sessionHours: number;
+}
+
+export type ActivityCategory = 'organizations' | 'sign_ins' | 'support' | 'settings';
+
+export interface ActivityQuery extends PageQuery {
+  category: '' | ActivityCategory;
+}
+
+export interface ActivityEntry {
+  id: string;
+  action: string;
+  actor: string;
+  organization: string;
+  createdAt: string;
+}
+
+export type SupportStatus = 'pending' | 'approved' | 'rejected' | 'revoked' | 'expired';
+
+export interface SupportGrant {
+  id: string;
+  organization: { id: string; name: string; code: string };
+  requestedBy: string;
+  reason: string;
+  status: SupportStatus;
+  createdAt: string;
+  expiresAt: string | null;
+}
+
+/** The read-only view of an organization during an approved support access. */
+export interface SupportView {
+  organization: { id: string; name: string; code: string };
+  expiresAt: string;
+  users: number;
+  projects: number;
+  tasks: number;
+  newestProjects: { id: string; name: string; status: string; priority: string }[];
+}
+
+/** What the login page may know before anybody has signed in. */
+export interface PublicInfo {
+  supportEmail: string;
+}

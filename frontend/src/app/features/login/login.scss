@@ -108,6 +108,11 @@
 }
 
 .card {
+  // The card spaces its children with a gap, so alerts need no margin of their own.
+  .alert {
+    margin: 0;
+  }
+
   display: grid;
   gap: var(--space-4);
   width: 100%;

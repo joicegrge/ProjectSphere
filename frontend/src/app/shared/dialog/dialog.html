@@ -1,5 +1,6 @@
 <dialog #dialog class="dialog" [attr.aria-labelledby]="headingId" (cancel)="onCancel($event)">
-  <!-- Content exists only while open, so every opening starts fresh -->
+  <!-- Plain content is created only while open. Components inside are created at
+       once by their parent, so they reset themselves when the dialog opens. -->
   @if (open()) {
     <header class="dialog__header">
       <h2 class="dialog__heading" [id]="headingId">{{ heading() }}</h2>

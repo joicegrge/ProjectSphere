@@ -1,0 +1,39 @@
+<p><a class="back-link" routerLink="/platform/support-access">← Back to support access</a></p>
+
+@if (errorMessage()) {
+  <app-page-header heading="Support view" />
+  <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+} @else if (view(); as view) {
+  <app-page-header
+    [heading]="view.organization.name"
+    text="Read-only view for support. Everything you look at here is recorded in the history of the organization."
+  />
+  <p class="alert alert--info" role="status">
+    Access ends on {{ view.expiresAt | date: 'd MMM y, h:mm a' }}, or earlier if the organization
+    ends it.
+  </p>
+
+  <div class="card-grid">
+    <app-stat-card icon="users" label="Users" [value]="view.users" />
+    <app-stat-card icon="folder" label="Projects" [value]="view.projects" />
+    <app-stat-card icon="tasks" label="Tasks" [value]="view.tasks" />
+  </div>
+
+  <section class="card card--flush">
+    <h2 class="card__heading card__heading--padded">Newest projects</h2>
+    <app-data-table
+      caption="Newest projects of the organization"
+      emptyHeading="No projects yet"
+      [columns]="columns"
+      [rows]="view.newestProjects"
+    >
+      <ng-template appCell="status" let-row><app-status-badge [value]="row.status" /></ng-template>
+      <ng-template appCell="priority" let-row
+        ><app-status-badge [value]="row.priority"
+      /></ng-template>
+    </app-data-table>
+  </section>
+} @else {
+  <app-page-header heading="Support view" />
+  <div class="card"><span class="skeleton" role="status" aria-label="Loading"></span></div>
+}

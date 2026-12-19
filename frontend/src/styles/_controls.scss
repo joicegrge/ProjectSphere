@@ -32,6 +32,12 @@
     }
   }
 
+  &--small {
+    min-height: 2rem;
+    padding: 0 var(--space-3);
+    font-size: 0.8125rem;
+  }
+
   &--secondary {
     border-color: var(--color-border);
     color: var(--color-ink);
@@ -130,16 +136,24 @@
     }
   }
 
-  &__error {
+  &__error,
+  &__hint {
     margin: 0;
-    color: var(--color-danger);
     font-size: 0.8125rem;
+  }
+
+  &__error {
+    color: var(--color-danger);
+  }
+
+  &__hint {
+    color: var(--color-muted);
   }
 }
 
 // Message box for the result of an action
 .alert {
-  margin: 0;
+  margin: 0 0 var(--space-4);
   padding: var(--space-3);
   border-left: 3px solid currentcolor;
   border-radius: var(--radius-control);
@@ -152,5 +166,23 @@
 
   &--info {
     color: var(--color-navy);
+  }
+}
+
+// Multi-line text field. It is used together with .field__input.
+.field__input--area {
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+}
+
+// A link inside a paragraph
+.link {
+  color: var(--color-link);
+  font-weight: 500;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }

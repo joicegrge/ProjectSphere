@@ -24,7 +24,7 @@
   }
 
   td {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word; // long words wrap, but do not shrink the column
   }
 
   tbody tr:last-child td {

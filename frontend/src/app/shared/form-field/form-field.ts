@@ -20,6 +20,8 @@ import { Component, input } from '@angular/core';
       <ng-content />
       @if (error()) {
         <p class="field__error" [id]="for() + '-error'">{{ error() }}</p>
+      } @else if (hint()) {
+        <p class="field__hint">{{ hint() }}</p>
       }
     </div>
   `,
@@ -30,4 +32,6 @@ export class FormField {
   readonly for = input.required<string>();
   readonly error = input('');
   readonly optional = input(false);
+  /** Help text below the input. An error message replaces it. */
+  readonly hint = input('');
 }

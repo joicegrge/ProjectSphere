@@ -35,6 +35,12 @@ const WORKSPACE_MENU: NavItem[] = [
     roles: ['org_admin'],
   },
   {
+    label: 'Support access',
+    path: '/workspace/support-access',
+    icon: 'lock',
+    roles: ['org_admin'],
+  },
+  {
     label: 'Audit log',
     path: '/workspace/audit-log',
     icon: 'history',

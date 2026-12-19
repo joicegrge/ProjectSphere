@@ -20,6 +20,11 @@ describe('menuFor', () => {
     expect(labels('team_member')).not.toContain('Users');
   });
 
+  it('shows support access requests only to the Organization Admin', () => {
+    expect(labels('org_admin')).toContain('Support access');
+    expect(labels('project_manager')).not.toContain('Support access');
+  });
+
   it('shows the audit log only with the permission', () => {
     expect(labels('project_manager')).not.toContain('Audit log');
     expect(labels('project_manager', ['audit.view'])).toContain('Audit log');

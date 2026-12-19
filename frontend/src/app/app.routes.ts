@@ -46,10 +46,35 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/platform-home/platform-home').then((m) => m.PlatformHome),
       },
-      comingSoon('organizations', 'Organizations'),
-      comingSoon('activity', 'Activity'),
-      comingSoon('support-access', 'Support access'),
-      comingSoon('settings', 'Settings'),
+      {
+        path: 'organizations',
+        title: 'Organizations | ProjectSphere',
+        loadComponent: () =>
+          import('./features/organizations/organizations').then((m) => m.Organizations),
+      },
+      {
+        path: 'activity',
+        title: 'Activity | ProjectSphere',
+        loadComponent: () => import('./features/activity/activity').then((m) => m.Activity),
+      },
+      {
+        path: 'support-access',
+        title: 'Support access | ProjectSphere',
+        loadComponent: () =>
+          import('./features/support-access/platform-support').then((m) => m.PlatformSupport),
+      },
+      {
+        path: 'support-access/:id',
+        title: 'Support view | ProjectSphere',
+        loadComponent: () =>
+          import('./features/support-access/support-workspace').then((m) => m.SupportWorkspace),
+      },
+      {
+        path: 'settings',
+        title: 'Settings | ProjectSphere',
+        loadComponent: () =>
+          import('./features/platform-settings/platform-settings').then((m) => m.PlatformSettings),
+      },
       profile,
     ],
   },
@@ -72,6 +97,13 @@ export const routes: Routes = [
       comingSoon('notifications', 'Notifications'),
       comingSoon('users', 'Users', orgAdminOnly),
       comingSoon('organization', 'Organization', orgAdminOnly),
+      {
+        path: 'support-access',
+        title: 'Support access | ProjectSphere',
+        ...orgAdminOnly,
+        loadComponent: () =>
+          import('./features/support-access/tenant-support').then((m) => m.TenantSupport),
+      },
       comingSoon('audit-log', 'Audit log', { canActivate: [allowPermission('audit.view')] }),
       profile,
     ],

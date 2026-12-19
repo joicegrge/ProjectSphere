@@ -1,0 +1,74 @@
+<app-page-header heading="Settings" text="Options that apply to the whole platform." />
+
+<section class="card settings">
+  @if (loadError()) {
+    <p class="alert alert--error" role="alert">{{ loadError() }}</p>
+    <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+  } @else if (loading()) {
+    <span class="skeleton" role="status" aria-label="Loading settings"></span>
+  } @else {
+    <form novalidate [formGroup]="form" (ngSubmit)="save()">
+      @if (errorMessage()) {
+        <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <div class="settings__fields">
+        <app-form-field
+          label="Support email"
+          for="set-email"
+          hint="Shown on the login page, for people who need help."
+          [error]="error('supportEmail')"
+        >
+          <input
+            class="field__input"
+            id="set-email"
+            type="email"
+            formControlName="supportEmail"
+            [attr.aria-invalid]="!!error('supportEmail')"
+            [attr.aria-describedby]="error('supportEmail') ? 'set-email-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Largest file upload (MB)"
+          for="set-upload"
+          hint="Applies to files attached to tasks."
+          [error]="error('maxUploadMb')"
+        >
+          <input
+            class="field__input"
+            id="set-upload"
+            type="number"
+            inputmode="numeric"
+            formControlName="maxUploadMb"
+            [attr.aria-invalid]="!!error('maxUploadMb')"
+            [attr.aria-describedby]="error('maxUploadMb') ? 'set-upload-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Sign-in length (hours)"
+          for="set-session"
+          hint="How long people stay signed in without choosing “Remember me”. Applies to new sign-ins."
+          [error]="error('sessionHours')"
+        >
+          <input
+            class="field__input"
+            id="set-session"
+            type="number"
+            inputmode="numeric"
+            formControlName="sessionHours"
+            [attr.aria-invalid]="!!error('sessionHours')"
+            [attr.aria-describedby]="error('sessionHours') ? 'set-session-error' : null"
+          />
+        </app-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button class="button button--primary" type="submit" [disabled]="saving() || form.pristine">
+          {{ saving() ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

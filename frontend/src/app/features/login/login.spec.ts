@@ -35,6 +35,9 @@ describe('Login', () => {
     fixture = TestBed.createComponent(Login);
     page = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
+    // The page asks for the support address when it opens.
+    http.expectOne('/api/v1/public/info').flush({ supportEmail: 'help@example.test' });
+    fixture.detectChanges();
   });
 
   afterEach(() => http.verify());
@@ -57,6 +60,10 @@ describe('Login', () => {
     http
       .expectOne('/api/v1/auth/login')
       .flush({ token: 'the-token', expiresAt: '', user: { role } as User });
+
+  it('shows the support address of the platform', () => {
+    expect(page.querySelector('.card__footer a')?.textContent).toBe('help@example.test');
+  });
 
   it('shows what is missing and sends nothing', () => {
     submit('', '');

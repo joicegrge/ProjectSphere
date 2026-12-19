@@ -1,0 +1,69 @@
+<app-page-header
+  heading="Support access"
+  text="You can look into an organization only while it has approved your request."
+/>
+
+<section class="card card--flush">
+  <app-data-table
+    caption="Support access requests"
+    emptyHeading="No requests yet"
+    emptyText="Open the Organizations page and choose “Request access” to ask for permission."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    (retry)="list.reload()"
+  >
+    <ng-template appCell="status" let-row>
+      <app-status-badge [value]="row.status" />
+    </ng-template>
+    <ng-template appCell="createdAt" let-row>{{
+      row.createdAt | date: 'd MMM y, h:mm a'
+    }}</ng-template>
+    <ng-template appCell="expiresAt" let-row>
+      {{ row.expiresAt ? (row.expiresAt | date: 'd MMM y, h:mm a') : '—' }}
+    </ng-template>
+    <ng-template appCell="actions" let-row>
+      <div class="row-actions">
+        @if (row.status === 'approved') {
+          <a
+            class="button button--primary button--small"
+            [routerLink]="['/platform/support-access', row.id]"
+            [attr.aria-label]="'Open ' + row.organization.name"
+          >
+            Open
+          </a>
+        }
+        @if (row.status === 'pending' || row.status === 'approved') {
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            [attr.aria-label]="'End the request for ' + row.organization.name"
+            (click)="ending.set(row)"
+          >
+            {{ row.status === 'pending' ? 'Withdraw' : 'End access' }}
+          </button>
+        }
+      </div>
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>
+
+<app-confirm-dialog
+  heading="End this request?"
+  message="You will lose access to this organization at once. You can ask again later."
+  confirmLabel="End"
+  [open]="ending() !== null"
+  [busy]="busy()"
+  (confirmed)="end()"
+  (cancelled)="ending.set(null)"
+/>

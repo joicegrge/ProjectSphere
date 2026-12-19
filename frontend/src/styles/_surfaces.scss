@@ -22,7 +22,7 @@
 // Puts cards next to each other, as many as fit
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
@@ -46,7 +46,7 @@
 }
 
 .dialog-text {
-  margin: 0;
+  margin: 0 0 var(--space-3);
   color: var(--color-muted);
 }
 
@@ -55,7 +55,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-3);
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 // Grey bar in place of text that is still loading
@@ -91,5 +91,69 @@
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+// Search and filters above a list
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+
+  &__search {
+    flex: 1 1 14rem;
+  }
+
+  &__select {
+    width: auto;
+    min-width: 9rem;
+  }
+}
+
+// Buttons at the end of a table row
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+// Two form fields next to each other on wide screens
+.form-grid {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 560px) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+// Less important text, such as a code below a name
+.muted {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+// The heading of a card whose content reaches the edges, such as a table
+.card__heading--padded {
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.back-link {
+  color: var(--color-link);
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }

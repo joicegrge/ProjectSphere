@@ -96,7 +96,13 @@
         {{ submitting() ? 'Signing in…' : 'Sign in' }}
       </button>
 
-      <p class="card__footer">Need an account? Contact your administrator.</p>
+      <p class="card__footer">
+        Need an account? Contact your administrator.
+        @if (supportEmail()) {
+          <br />Other problems? Write to
+          <a class="link" [href]="'mailto:' + supportEmail()">{{ supportEmail() }}</a>.
+        }
+      </p>
     </form>
   </main>
 </div>

@@ -1,0 +1,8 @@
+.settings {
+  max-width: 36rem;
+
+  &__fields {
+    display: grid;
+    gap: var(--space-5);
+  }
+}

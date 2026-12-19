@@ -2,15 +2,52 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { TenantTotals } from '../models/api.models';
+import { toParams } from '../http/params';
+import {
+  AccountStatus,
+  ActivityEntry,
+  ActivityQuery,
+  Page,
+  PlatformSettings,
+  RegisterTenantRequest,
+  Tenant,
+  TenantQuery,
+  TenantTotals,
+} from '../models/api.models';
 
-/** Organization data for the Super Admin. */
+/** Everything the Super Admin does with the platform. */
 @Injectable({ providedIn: 'root' })
 export class PlatformService {
   private readonly http = inject(HttpClient);
+  private readonly base = '/api/v1/platform';
 
-  /** Number of organizations, by status. */
   getTenantTotals(): Observable<TenantTotals> {
-    return this.http.get<TenantTotals>('/api/v1/platform/tenants/totals');
+    return this.http.get<TenantTotals>(`${this.base}/tenants/totals`);
+  }
+
+  listTenants(query: TenantQuery): Observable<Page<Tenant>> {
+    return this.http.get<Page<Tenant>>(`${this.base}/tenants`, { params: toParams(query) });
+  }
+
+  registerTenant(request: RegisterTenantRequest): Observable<Tenant> {
+    return this.http.post<Tenant>(`${this.base}/tenants`, request);
+  }
+
+  setTenantStatus(id: string, status: AccountStatus): Observable<Tenant> {
+    return this.http.patch<Tenant>(`${this.base}/tenants/${id}/status`, { status });
+  }
+
+  getSettings(): Observable<PlatformSettings> {
+    return this.http.get<PlatformSettings>(`${this.base}/settings`);
+  }
+
+  updateSettings(settings: PlatformSettings): Observable<PlatformSettings> {
+    return this.http.put<PlatformSettings>(`${this.base}/settings`, settings);
+  }
+
+  listActivity(query: ActivityQuery): Observable<Page<ActivityEntry>> {
+    return this.http.get<Page<ActivityEntry>>(`${this.base}/activity`, {
+      params: toParams(query),
+    });
   }
 }

@@ -1,0 +1,120 @@
+<app-page-header
+  heading="Support access"
+  text="Platform support can look into your organization only after you approve, and only for the time you choose."
+/>
+
+<section class="card card--flush">
+  <app-data-table
+    caption="Support access requests"
+    emptyHeading="No requests"
+    emptyText="When platform support needs to look into your organization, the request appears here."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    (retry)="list.reload()"
+  >
+    <ng-template appCell="status" let-row>
+      <app-status-badge [value]="row.status" />
+    </ng-template>
+    <ng-template appCell="createdAt" let-row>{{
+      row.createdAt | date: 'd MMM y, h:mm a'
+    }}</ng-template>
+    <ng-template appCell="expiresAt" let-row>
+      {{ row.expiresAt ? (row.expiresAt | date: 'd MMM y, h:mm a') : '—' }}
+    </ng-template>
+    <ng-template appCell="actions" let-row>
+      <div class="row-actions">
+        @if (row.status === 'pending') {
+          <button
+            class="button button--primary button--small"
+            type="button"
+            (click)="ask('approve', row)"
+          >
+            Approve
+          </button>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            (click)="ask('reject', row)"
+          >
+            Reject
+          </button>
+        } @else if (row.status === 'approved') {
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            (click)="ask('revoke', row)"
+          >
+            End access
+          </button>
+        }
+      </div>
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>
+
+<app-dialog
+  [heading]="text()?.heading ?? ''"
+  [open]="decision() !== null"
+  [busy]="busy()"
+  (closed)="decision.set(null)"
+>
+  @if (decision(); as current) {
+    @switch (current.kind) {
+      @case ('approve') {
+        <p class="dialog-text">
+          {{ current.grant.requestedBy }} wrote: “{{ current.grant.reason }}”
+        </p>
+        <p class="dialog-text">
+          Support will see how many users, projects and tasks you have, and the name, status and
+          priority of your newest projects. They cannot change anything. Each view is recorded in
+          your history.
+        </p>
+        <app-form-field label="Access lasts" for="support-hours">
+          <select class="field__input" id="support-hours" [formControl]="hours">
+            <option [value]="1">1 hour</option>
+            <option [value]="4">4 hours</option>
+            <option [value]="24">1 day</option>
+            <option [value]="72">3 days</option>
+          </select>
+        </app-form-field>
+      }
+      @case ('reject') {
+        <p class="dialog-text">Support will not get access to your organization.</p>
+      }
+      @case ('revoke') {
+        <p class="dialog-text">Support loses access at once.</p>
+      }
+    }
+    <div class="dialog-actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="busy()"
+        (click)="decision.set(null)"
+      >
+        Cancel
+      </button>
+      <button
+        class="button"
+        type="button"
+        [class.button--primary]="current.kind === 'approve'"
+        [class.button--danger]="current.kind !== 'approve'"
+        [disabled]="busy()"
+        (click)="confirm()"
+      >
+        {{ busy() ? 'Please wait…' : text()?.button }}
+      </button>
+    </div>
+  }
+</app-dialog>

@@ -1,0 +1,122 @@
+<app-page-header heading="Organizations" text="Every organization that uses the platform.">
+  <button class="button button--primary" type="button" (click)="registerOpen.set(true)">
+    Register organization
+  </button>
+</app-page-header>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <label class="visually-hidden" for="org-search">Search organizations</label>
+      <input
+        class="field__input"
+        id="org-search"
+        type="search"
+        placeholder="Search by name, code or contact"
+        (input)="onSearch($event)"
+      />
+    </div>
+    <label class="visually-hidden" for="org-status">Filter by status</label>
+    <select class="field__input toolbar__select" id="org-status" (change)="onStatusFilter($event)">
+      <option value="">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+
+  <app-data-table
+    caption="Organizations"
+    emptyHeading="No organizations found"
+    emptyText="Try a different search or filter."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    [sort]="sort()"
+    (sortChange)="onSort($event)"
+    (retry)="list.reload()"
+  >
+    <!-- One wrapper per cell: on phones, every direct child becomes a grid item -->
+    <ng-template appCell="name" let-row>
+      <div>
+        <strong>{{ row.name }}</strong><br />
+        <span class="muted">{{ row.code }}</span>
+      </div>
+    </ng-template>
+    <ng-template appCell="contact" let-row>
+      <div>
+        {{ row.contactName }}<br />
+        <span class="muted">{{ row.contactEmail }}</span>
+      </div>
+    </ng-template>
+    <ng-template appCell="status" let-row>
+      <app-status-badge [value]="row.status" />
+    </ng-template>
+    <ng-template appCell="createdAt" let-row>{{ row.createdAt | date: 'd MMM y' }}</ng-template>
+    <ng-template appCell="actions" let-row>
+      <div class="row-actions">
+        @if (row.status === 'active') {
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            [attr.aria-label]="'Request support access to ' + row.name"
+            (click)="supportTarget.set(row)"
+          >
+            Request access
+          </button>
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            [attr.aria-label]="'Deactivate ' + row.name"
+            (click)="statusChange.set({ tenant: row, status: 'inactive' })"
+          >
+            Deactivate
+          </button>
+        } @else {
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            [attr.aria-label]="'Activate ' + row.name"
+            (click)="statusChange.set({ tenant: row, status: 'active' })"
+          >
+            Activate
+          </button>
+        }
+      </div>
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>
+
+<app-register-organization-dialog
+  [open]="registerOpen()"
+  (closed)="registerOpen.set(false)"
+  (registered)="onRegistered()"
+/>
+
+<app-request-support-dialog
+  [organization]="supportTarget()"
+  (closed)="supportTarget.set(null)"
+  (requested)="supportTarget.set(null)"
+/>
+
+<app-confirm-dialog
+  [heading]="
+    statusChange()?.status === 'inactive' ? 'Deactivate organization?' : 'Activate organization?'
+  "
+  [message]="confirmText()"
+  [confirmLabel]="statusChange()?.status === 'inactive' ? 'Deactivate' : 'Activate'"
+  [danger]="statusChange()?.status === 'inactive'"
+  [open]="statusChange() !== null"
+  [busy]="statusBusy()"
+  (confirmed)="applyStatusChange()"
+  (cancelled)="statusChange.set(null)"
+/>

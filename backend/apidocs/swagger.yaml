@@ -122,6 +122,27 @@ definitions:
         description: empty for platform actions
         type: string
     type: object
+  dto.AdminUserResponse:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      jobTitle:
+        type: string
+      lastLoginAt:
+        type: string
+      phone:
+        type: string
+      role:
+        $ref: '#/definitions/domain.Role'
+      status:
+        $ref: '#/definitions/domain.AccountStatus'
+    type: object
   dto.ApproveSupportRequest:
     properties:
       hours:
@@ -133,6 +154,45 @@ definitions:
         type: integer
     required:
     - hours
+    type: object
+  dto.ChangePasswordRequest:
+    properties:
+      currentPassword:
+        maxLength: 200
+        type: string
+      newPassword:
+        type: string
+    required:
+    - currentPassword
+    - newPassword
+    type: object
+  dto.CreateUserRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      fullName:
+        maxLength: 100
+        type: string
+      jobTitle:
+        maxLength: 100
+        type: string
+      password:
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      role:
+        enum:
+        - org_admin
+        - project_manager
+        - team_member
+        type: string
+    required:
+    - email
+    - fullName
+    - password
+    - role
     type: object
   dto.ErrorBody:
     properties:
@@ -214,6 +274,19 @@ definitions:
       name:
         type: string
     type: object
+  dto.PermissionsResponse:
+    properties:
+      available:
+        items:
+          type: string
+        type: array
+      roles:
+        additionalProperties:
+          items:
+            type: string
+          type: array
+        type: object
+    type: object
   dto.PublicInfoResponse:
     properties:
       supportEmail:
@@ -245,6 +318,22 @@ definitions:
     - adminPassword
     - code
     - name
+    type: object
+  dto.ResetPasswordRequest:
+    properties:
+      password:
+        type: string
+    required:
+    - password
+    type: object
+  dto.SetPermissionsRequest:
+    properties:
+      permissions:
+        items:
+          type: string
+        type: array
+    required:
+    - permissions
     type: object
   dto.SettingsDTO:
     properties:
@@ -393,6 +482,85 @@ definitions:
       total:
         type: integer
     type: object
+  dto.UpdateOrganizationRequest:
+    properties:
+      address:
+        maxLength: 300
+        type: string
+      contactEmail:
+        maxLength: 254
+        type: string
+      contactName:
+        maxLength: 100
+        type: string
+      contactPhone:
+        maxLength: 30
+        type: string
+      name:
+        maxLength: 150
+        type: string
+      website:
+        example: https://acme.example
+        maxLength: 200
+        type: string
+    required:
+    - contactEmail
+    - contactName
+    - name
+    type: object
+  dto.UpdateProfileRequest:
+    properties:
+      fullName:
+        maxLength: 100
+        type: string
+      jobTitle:
+        maxLength: 100
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+    required:
+    - fullName
+    type: object
+  dto.UpdateUserRequest:
+    properties:
+      email:
+        maxLength: 254
+        type: string
+      fullName:
+        maxLength: 100
+        type: string
+      jobTitle:
+        maxLength: 100
+        type: string
+      phone:
+        maxLength: 30
+        type: string
+      role:
+        enum:
+        - org_admin
+        - project_manager
+        - team_member
+        type: string
+    required:
+    - email
+    - fullName
+    - role
+    type: object
+  dto.UserPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.AdminUserResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
   dto.UserResponse:
     properties:
       email:
@@ -423,6 +591,33 @@ info:
   title: ProjectSphere API
   version: "1.0"
 paths:
+  /auth/change-password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Current and new password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ChangePasswordRequest'
+      responses:
+        "204":
+          description: No Content
+        "422":
+          description: Wrong current password, or a weak new one
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change my password
+      tags:
+      - Authentication
   /auth/login:
     post:
       consumes:
@@ -492,6 +687,32 @@ paths:
       summary: Current user profile
       tags:
       - Authentication
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: My details
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Edit my profile
+      tags:
+      - Authentication
   /health:
     get:
       produces:
@@ -542,6 +763,92 @@ paths:
       summary: My organization
       tags:
       - Organization
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: The company profile
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateOrganizationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OrganizationResponse'
+        "403":
+          description: Only for the Organization Admin
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Edit my organization
+      tags:
+      - Organization
+  /permissions:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PermissionsResponse'
+        "403":
+          description: Only for the Organization Admin
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Permissions of the roles of my organization
+      tags:
+      - Permissions
+  /permissions/{role}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: project_manager or team_member
+        in: path
+        name: role
+        required: true
+        type: string
+      - description: The permissions the role gets
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SetPermissionsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: string
+            type: array
+        "404":
+          description: The Organization Admin role cannot be configured
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Change the permissions of a role
+      tags:
+      - Permissions
   /platform/activity:
     get:
       parameters:
@@ -995,6 +1302,209 @@ paths:
       summary: End an approved support access
       tags:
       - Support access
+  /users:
+    get:
+      parameters:
+      - enum:
+        - asc
+        - desc
+        in: query
+        name: direction
+        type: string
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      - enum:
+        - org_admin
+        - project_manager
+        - team_member
+        in: query
+        name: role
+        type: string
+      - in: query
+        maxLength: 100
+        name: search
+        type: string
+      - enum:
+        - name
+        - email
+        - role
+        - status
+        - createdAt
+        in: query
+        name: sort
+        type: string
+      - enum:
+        - active
+        - inactive
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UserPage'
+        "403":
+          description: Only for the Organization Admin
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List the users of my organization
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: The new user
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.AdminUserResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Email already used
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Add a user
+      tags:
+      - Users
+  /users/{id}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New details
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AdminUserResponse'
+        "404":
+          description: Also for users of other organizations
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Edit a user
+      tags:
+      - Users
+  /users/{id}/password:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: The new temporary password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ResetPasswordRequest'
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reset the password of a user
+      tags:
+      - Users
+  /users/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: New status
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AdminUserResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: An administrator cannot deactivate themselves
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Activate or deactivate a user
+      tags:
+      - Users
 securityDefinitions:
   BearerAuth:
     in: header

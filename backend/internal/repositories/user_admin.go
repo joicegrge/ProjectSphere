@@ -1,0 +1,132 @@
+package repositories
+
+import (
+	"context"
+
+	"github.com/google/uuid"
+
+	"projectsphere/backend/ent"
+	"projectsphere/backend/ent/user"
+	"projectsphere/backend/internal/domain"
+)
+
+// Every method in this file that takes a tenant ID filters by it, including the
+// updates. A user of another organization is therefore never found, and never changed.
+
+// UserFilter describes a page of the user list of one organization.
+type UserFilter struct {
+	Paging
+	TenantID   uuid.UUID
+	Search     string // part of the name, email or job title
+	Role       domain.Role
+	Status     domain.AccountStatus
+	SortBy     string // a key of userSortColumns
+	Descending bool
+}
+
+// userSortColumns lists the only columns that can be used for sorting.
+var userSortColumns = map[string]string{
+	"name":      user.FieldFullName,
+	"email":     user.FieldEmail,
+	"role":      user.FieldRole,
+	"status":    user.FieldStatus,
+	"createdAt": user.FieldCreatedAt,
+}
+
+// UserChanges are the fields an administrator may change on a user.
+type UserChanges struct {
+	FullName string
+	Email    string // must be lowercase
+	Role     domain.Role
+	JobTitle string
+	Phone    string
+}
+
+// ListInTenant returns one page of the organization's users and the total number
+// of matches.
+func (r *UserRepository) ListInTenant(ctx context.Context, filter UserFilter) ([]*ent.User, int, error) {
+	query := r.client.User.Query().Where(user.TenantID(filter.TenantID))
+	if filter.Search != "" {
+		query.Where(user.Or(
+			user.FullNameContainsFold(filter.Search),
+			user.EmailContainsFold(filter.Search),
+			user.JobTitleContainsFold(filter.Search),
+		))
+	}
+	if filter.Role != "" {
+		query.Where(user.RoleEQ(filter.Role))
+	}
+	if filter.Status != "" {
+		query.Where(user.StatusEQ(filter.Status))
+	}
+
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	users, err := query.
+		Order(orderBy(userSortColumns, filter.SortBy, user.FieldCreatedAt, filter.Descending), user.ByID()).
+		Offset(filter.offset()).Limit(filter.PageSize).
+		All(ctx)
+	return users, total, err
+}
+
+// FindInTenant loads a user only if they belong to the organization.
+func (r *UserRepository) FindInTenant(ctx context.Context, tenantID, id uuid.UUID) (*ent.User, error) {
+	return r.client.User.Query().Where(user.ID(id), user.TenantID(tenantID)).Only(ctx)
+}
+
+// EmailTakenByOther reports whether somebody else already uses the email.
+func (r *UserRepository) EmailTakenByOther(ctx context.Context, email string, except uuid.UUID) (bool, error) {
+	return r.client.User.Query().Where(user.Email(email), user.IDNEQ(except)).Exist(ctx)
+}
+
+// UpdateInTenant saves the changes and reports whether the user was found.
+func (r *UserRepository) UpdateInTenant(ctx context.Context, tenantID, id uuid.UUID, changes UserChanges) (bool, error) {
+	count, err := r.client.User.Update().
+		Where(user.ID(id), user.TenantID(tenantID)).
+		SetFullName(changes.FullName).
+		SetEmail(changes.Email).
+		SetRole(changes.Role).
+		SetJobTitle(changes.JobTitle).
+		SetPhone(changes.Phone).
+		Save(ctx)
+	return count > 0, err
+}
+
+// SetStatusInTenant changes the status and reports whether it was different before.
+// Deactivating also ends all sessions of the user, even before their tokens expire.
+func (r *UserRepository) SetStatusInTenant(ctx context.Context, tenantID, id uuid.UUID, status domain.AccountStatus) (bool, error) {
+	update := r.client.User.Update().
+		Where(user.ID(id), user.TenantID(tenantID), user.StatusNEQ(status)).
+		SetStatus(status)
+	if status == domain.AccountInactive {
+		update.AddTokenVersion(1)
+	}
+	count, err := update.Save(ctx)
+	return count > 0, err
+}
+
+// SetPasswordInTenant replaces the password hash and ends all sessions of the user.
+func (r *UserRepository) SetPasswordInTenant(ctx context.Context, tenantID, id uuid.UUID, hash string) (bool, error) {
+	count, err := r.client.User.Update().
+		Where(user.ID(id), user.TenantID(tenantID)).
+		SetPasswordHash(hash).
+		AddTokenVersion(1).
+		Save(ctx)
+	return count > 0, err
+}
+
+// --- Own account. These take the ID of the logged-in user, never one from a request. ---
+
+// UpdateOwnProfile saves the details that every user may change about themselves.
+func (r *UserRepository) UpdateOwnProfile(ctx context.Context, id uuid.UUID, fullName, jobTitle, phone string) error {
+	return r.client.User.UpdateOneID(id).
+		SetFullName(fullName).SetJobTitle(jobTitle).SetPhone(phone).
+		Exec(ctx)
+}
+
+// SetOwnPassword replaces the password hash and ends all sessions of the user.
+func (r *UserRepository) SetOwnPassword(ctx context.Context, id uuid.UUID, hash string) error {
+	return r.client.User.UpdateOneID(id).SetPasswordHash(hash).AddTokenVersion(1).Exec(ctx)
+}

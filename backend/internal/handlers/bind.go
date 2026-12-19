@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -42,6 +43,9 @@ func init() {
 	rules := map[string]validator.Func{
 		"notblank":   func(f validator.FieldLevel) bool { return strings.TrimSpace(f.Field().String()) != "" },
 		"tenantcode": func(f validator.FieldLevel) bool { return domain.TenantCode.MatchString(f.Field().String()) },
+		"permission": func(f validator.FieldLevel) bool {
+			return slices.Contains(domain.Permission("").Values(), f.Field().String())
+		},
 	}
 	for name, rule := range rules {
 		if err := validate.RegisterValidation(name, rule); err != nil {
@@ -85,6 +89,10 @@ func fieldMessage(problem validator.FieldError) string {
 		return "This field is required."
 	case "email":
 		return "Enter a valid email address."
+	case "permission":
+		return "This is not a known permission."
+	case "url":
+		return "Enter a full web address, such as https://example.com."
 	case "tenantcode":
 		return "Use only lowercase letters, numbers and single hyphens."
 	case "min":

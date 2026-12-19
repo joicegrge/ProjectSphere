@@ -63,6 +63,24 @@ func (r *TenantRepository) Create(ctx context.Context, data NewTenant) (*ent.Ten
 		Save(ctx)
 }
 
+// TenantProfile holds the details of an organization that its administrator may edit.
+// The code is not part of it, because it never changes.
+type TenantProfile struct {
+	Name, ContactName, ContactEmail, ContactPhone, Address, Website string
+}
+
+// UpdateProfile saves the details of an organization.
+func (r *TenantRepository) UpdateProfile(ctx context.Context, id uuid.UUID, data TenantProfile) (*ent.Tenant, error) {
+	return r.client.Tenant.UpdateOneID(id).
+		SetName(data.Name).
+		SetContactName(data.ContactName).
+		SetContactEmail(data.ContactEmail).
+		SetContactPhone(data.ContactPhone).
+		SetAddress(data.Address).
+		SetWebsite(data.Website).
+		Save(ctx)
+}
+
 // SetStatus changes the status and reports whether it was different before.
 func (r *TenantRepository) SetStatus(ctx context.Context, id uuid.UUID, status domain.AccountStatus) (bool, error) {
 	changed, err := r.client.Tenant.Update().

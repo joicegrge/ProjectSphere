@@ -41,6 +41,29 @@ func (s *TenantService) Current(ctx context.Context, tenantID uuid.UUID) (*ent.T
 	return tenant, nil
 }
 
+// UpdateCurrent saves the profile of the administrator's own organization.
+func (s *TenantService) UpdateCurrent(ctx context.Context, actor Actor, tenantID uuid.UUID, data repositories.TenantProfile) (*ent.Tenant, error) {
+	data.Name = strings.TrimSpace(data.Name)
+	data.ContactName = strings.TrimSpace(data.ContactName)
+	data.ContactEmail = strings.ToLower(strings.TrimSpace(data.ContactEmail))
+	data.ContactPhone = strings.TrimSpace(data.ContactPhone)
+	data.Address = strings.TrimSpace(data.Address)
+	data.Website = strings.TrimSpace(data.Website)
+
+	var tenant *ent.Tenant
+	err := s.store.InTx(ctx, func(tx *repositories.Store) error {
+		var err error
+		if tenant, err = tx.Tenants.UpdateProfile(ctx, tenantID, data); err != nil {
+			return err
+		}
+		return tx.Audit.Record(ctx, tenantEntry(actor, tenantID, "organization.updated"))
+	})
+	if err != nil {
+		return nil, fmt.Errorf("update organization: %w", err)
+	}
+	return tenant, nil
+}
+
 // Totals counts the organizations for the Super Admin. It returns only numbers and
 // reads no business data of any organization.
 func (s *TenantService) Totals(ctx context.Context) (TenantTotals, error) {

@@ -65,6 +65,9 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenants := handlers.NewTenantHandler(tenantService)
 	platformPages := handlers.NewPlatformHandler(tenantService, settingsService, services.NewActivityService(store))
 	support := handlers.NewSupportHandler(services.NewSupportService(store))
+	users := handlers.NewUserHandler(services.NewUserService(store))
+	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
+	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
 
 	// Interactive API documentation. Production does not need to publish it.
 	if cfg.AppEnv != config.EnvProduction {
@@ -84,6 +87,8 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	protected := api.Group("", middleware.Authenticate(authService))
 	protected.POST("/auth/logout", auth.Logout)
 	protected.GET("/auth/me", auth.Me)
+	protected.PUT("/auth/me", account.UpdateMe)
+	protected.POST("/auth/change-password", account.ChangePassword)
 
 	// Platform area: only the Super Admin.
 	platform := protected.Group("/platform", middleware.RequireRole(domain.RoleSuperAdmin))
@@ -105,6 +110,14 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 
 	// Only the Organization Admin.
 	orgAdmin := tenantArea.Group("", middleware.RequireRole(domain.RoleOrgAdmin))
+	orgAdmin.PUT("/organization", tenants.Update)
+	orgAdmin.GET("/users", users.List)
+	orgAdmin.POST("/users", users.Create)
+	orgAdmin.PUT("/users/:id", users.Update)
+	orgAdmin.PATCH("/users/:id/status", users.SetStatus)
+	orgAdmin.POST("/users/:id/password", users.ResetPassword)
+	orgAdmin.GET("/permissions", permissions.Get)
+	orgAdmin.PUT("/permissions/:role", permissions.Set)
 	orgAdmin.GET("/support-access", support.ListForTenant)
 	orgAdmin.POST("/support-access/:id/approve", support.Approve)
 	orgAdmin.POST("/support-access/:id/reject", support.Reject)

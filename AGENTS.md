@@ -70,6 +70,9 @@ docs/                    requirements, setup, lessons, diagrams
   `tenantArea` and Super Admin routes on `platform` in `router.go`.
 - List endpoints: `dto.PageQuery`, a maximum page size, and sorting only through an
   allow-list of columns (see `tenantSortColumns`).
+- Every query and update on a tenant's users or records filters by the tenant ID, and a
+  record of another tenant answers 404. An action that could lock the organization out
+  (own role, own status) is refused.
 - Rows that two people can change at once are changed with a condition, such as
   `WHERE status = 'pending'`, and the service checks how many rows changed.
 - Use `apperror` for expected failures. Any other error becomes a generic 500.
@@ -94,6 +97,9 @@ docs/                    requirements, setup, lessons, diagrams
 - Lists use `listLoader` (state, paging, stale answers), `DataTable` and `Pagination`.
   Searching, sorting and paging are done by the backend.
 - A `<form>` needs `[formGroup]`. Without it, the submit button reloads the page.
+- `inject()` only works while a component is being created. Inject services as fields,
+  never inside `computed()`, an event handler or a callback.
+- Table cells with several lines need one wrapper element, or they break on phones.
 - Tests that open a dialog call `stubDialogElement()` first.
 - Use the variables in `_tokens.scss`. Never hard-code a colour.
 

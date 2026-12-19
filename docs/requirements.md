@@ -45,9 +45,9 @@ only when the feature works and was tested.
 - [x] No access to tenant records without explicitly authorized support access
 
 ## Part 6: Organization and users
-- [ ] Company profile
-- [ ] Add, edit, activate and deactivate users
-- [ ] Assign roles and manage permissions
+- [x] Company profile
+- [x] Add, edit, activate and deactivate users
+- [x] Assign roles and manage permissions
 
 ## Part 7: Projects
 - [ ] Create, read, update and delete

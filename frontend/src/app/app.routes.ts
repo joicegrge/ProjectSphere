@@ -92,7 +92,17 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/workspace-home/workspace-home').then((m) => m.WorkspaceHome),
       },
-      comingSoon('projects', 'Projects'),
+      {
+        path: 'projects',
+        title: 'Projects | ProjectSphere',
+        loadComponent: () => import('./features/projects/projects').then((m) => m.Projects),
+      },
+      {
+        path: 'projects/:id',
+        title: 'Project | ProjectSphere',
+        loadComponent: () =>
+          import('./features/projects/project-detail').then((m) => m.ProjectDetailPage),
+      },
       comingSoon('tasks', 'Tasks'),
       comingSoon('notifications', 'Notifications'),
       {

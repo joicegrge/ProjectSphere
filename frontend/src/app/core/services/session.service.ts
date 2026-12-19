@@ -20,6 +20,14 @@ export class SessionService {
   /** Message for the login page, for example after the session has ended. */
   readonly notice = signal('');
 
+  /**
+   * Whether the user has the permission, from the list that arrived at sign-in. It only
+   * decides which buttons to offer. The backend checks again with every request.
+   */
+  can(permission: string): boolean {
+    return this.currentUser()?.permissions.includes(permission) ?? false;
+  }
+
   get token(): string | null {
     return sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY);
   }

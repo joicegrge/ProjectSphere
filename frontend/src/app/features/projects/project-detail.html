@@ -1,0 +1,172 @@
+<p><a class="back-link" routerLink="/workspace/projects">← Back to projects</a></p>
+
+@if (errorMessage()) {
+  <app-page-header heading="Project" />
+  <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+  <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+} @else if (project(); as project) {
+  <app-page-header [heading]="project.name">
+    @if (project.access.edit) {
+      <button class="button button--secondary" type="button" (click)="formOpen.set(true)">
+        Edit
+      </button>
+    }
+    @if (project.access.delete) {
+      <button class="button button--danger" type="button" (click)="deleteOpen.set(true)">
+        Delete
+      </button>
+    }
+  </app-page-header>
+
+  <div class="badges">
+    <app-status-badge [value]="project.status" />
+    <app-status-badge [value]="project.priority" />
+  </div>
+
+  <div class="detail-grid">
+    <section class="card">
+      <h2 class="card__heading">Details</h2>
+      <dl class="details">
+        <dt>Manager</dt>
+        <dd>
+          {{ project.manager.fullName }}
+          <span class="muted">· {{ roleLabels[project.manager.role] }}</span>
+        </dd>
+        <dt>Start date</dt>
+        <dd>{{ project.startDate | date: 'd MMM y' }}</dd>
+        <dt>End date</dt>
+        <dd>{{ project.endDate ? (project.endDate | date: 'd MMM y') : 'Not set' }}</dd>
+        <dt>Progress</dt>
+        <dd>
+          @if (project.taskCount === 0) {
+            <span class="muted">No tasks yet</span>
+          } @else {
+            <div class="progress">
+              <span
+                class="progress__track"
+                role="progressbar"
+                aria-label="Tasks done"
+                [attr.aria-valuenow]="percent()"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <span class="progress__bar" [style.width.%]="percent()"></span>
+              </span>
+              <span class="progress__label"
+                >{{ project.doneCount }} of {{ project.taskCount }} tasks done</span
+              >
+            </div>
+          }
+        </dd>
+      </dl>
+      @if (project.description) {
+        <h3 class="detail-subheading">Description</h3>
+        <p class="description">{{ project.description }}</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="members-heading">
+      <h2 class="card__heading" id="members-heading">
+        Members <span class="muted">({{ project.members.length }})</span>
+      </h2>
+
+      @if (project.members.length === 0) {
+        <p class="muted">Nobody has joined yet. The manager is always part of the project.</p>
+      } @else {
+        <ul class="people">
+          @for (member of project.members; track member.id) {
+            <li class="people__item">
+              <span>
+                <strong>{{ member.fullName }}</strong><br />
+                <span class="muted"
+                  >{{ roleLabels[member.role]
+                  }}{{ member.jobTitle ? ' · ' + member.jobTitle : '' }}</span
+                >
+              </span>
+              @if (project.access.manageMembers) {
+                <button
+                  class="button button--secondary button--small"
+                  type="button"
+                  [disabled]="changingMembers()"
+                  [attr.aria-label]="'Remove ' + member.fullName"
+                  (click)="removeMember(member)"
+                >
+                  Remove
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (project.access.manageMembers) {
+        <form class="add-member" (submit)="$event.preventDefault(); addMember()">
+          <label class="visually-hidden" for="member-picker">Person to add</label>
+          <select
+            class="field__input"
+            id="member-picker"
+            [disabled]="changingMembers() || candidates().length === 0"
+            (change)="onSelect($event)"
+          >
+            <option value="">
+              {{ candidates().length === 0 ? 'Everybody has joined' : 'Choose a person…' }}
+            </option>
+            @for (person of candidates(); track person.id) {
+              <option [value]="person.id">
+                {{ person.fullName }} ({{ roleLabels[person.role] }})
+              </option>
+            }
+          </select>
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="changingMembers() || !selectedPerson()"
+          >
+            Add member
+          </button>
+        </form>
+      }
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 class="card__heading">Tasks</h2>
+    <p class="muted">
+      {{
+        project.taskCount === 0
+          ? 'The tasks of this project will appear here.'
+          : project.taskCount + ' tasks. The task list will appear here.'
+      }}
+    </p>
+  </section>
+
+  <app-project-form-dialog
+    [open]="formOpen()"
+    [project]="project"
+    [canChooseManager]="isAdmin()"
+    (closed)="formOpen.set(false)"
+    (saved)="onEdited($event)"
+  />
+
+  <app-confirm-dialog
+    heading="Delete project?"
+    [message]="
+      '“' +
+      project.name +
+      '” will be deleted with all its tasks and comments. This cannot be undone.'
+    "
+    confirmLabel="Delete project"
+    [danger]="true"
+    [open]="deleteOpen()"
+    [busy]="deleting()"
+    (confirmed)="deleteProject()"
+    (cancelled)="deleteOpen.set(false)"
+  />
+} @else {
+  <app-page-header heading="Project" />
+  <div class="card">
+    @if (loading()) {
+      <span class="skeleton" role="status" aria-label="Loading the project"></span>
+    }
+  </div>
+}

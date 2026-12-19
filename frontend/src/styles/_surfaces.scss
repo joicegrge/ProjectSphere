@@ -157,3 +157,52 @@
     text-decoration: underline;
   }
 }
+
+// A thin bar that shows how much is finished
+.progress {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 7rem;
+
+  &__track {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-neutral-soft);
+  }
+
+  &__bar {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-active);
+  }
+
+  &__label {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+  }
+}
+
+// A name that opens a page
+.link-strong {
+  color: var(--color-navy);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+// A form field that takes the whole row, next to two-column fields
+.form-grid__wide {
+  @media (min-width: 560px) {
+    grid-column: 1 / -1;
+  }
+}

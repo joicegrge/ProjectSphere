@@ -1,0 +1,125 @@
+<app-page-header
+  heading="Projects"
+  [text]="
+    isAdmin() ? 'All projects of your organization.' : 'The projects you manage or belong to.'
+  "
+>
+  @if (canCreate()) {
+    <button class="button button--primary" type="button" (click)="formOpen.set(true)">
+      New project
+    </button>
+  }
+</app-page-header>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <label class="visually-hidden" for="project-search">Search projects</label>
+      <input
+        class="field__input"
+        id="project-search"
+        type="search"
+        placeholder="Search by name or description"
+        (input)="onSearch($event)"
+      />
+    </div>
+    <label class="visually-hidden" for="project-status-filter">Filter by status</label>
+    <select
+      class="field__input toolbar__select"
+      id="project-status-filter"
+      (change)="onStatusFilter($event)"
+    >
+      <option value="">All statuses</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+    <label class="visually-hidden" for="project-priority-filter">Filter by priority</label>
+    <select
+      class="field__input toolbar__select"
+      id="project-priority-filter"
+      (change)="onPriorityFilter($event)"
+    >
+      <option value="">All priorities</option>
+      @for (option of priorities; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </div>
+
+  <app-data-table
+    caption="Projects"
+    emptyHeading="No projects found"
+    [emptyText]="
+      list.query().search || list.query().status || list.query().priority
+        ? 'Try a different search or filter.'
+        : canCreate()
+          ? 'Create the first project to get started.'
+          : 'You are not part of any project yet.'
+    "
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    [sort]="sort()"
+    (sortChange)="onSort($event)"
+    (retry)="list.reload()"
+  >
+    <!-- One wrapper per cell: on phones, every direct child becomes a grid item -->
+    <ng-template appCell="name" let-row>
+      <div>
+        <a class="link-strong" [routerLink]="['/workspace/projects', row.id]">{{
+          row.name
+        }}</a><br />
+        <span class="muted">Manager: {{ row.manager.fullName }}</span>
+      </div>
+    </ng-template>
+    <ng-template appCell="status" let-row><app-status-badge [value]="row.status" /></ng-template>
+    <ng-template appCell="priority" let-row
+      ><app-status-badge [value]="row.priority"
+    /></ng-template>
+    <ng-template appCell="startDate" let-row>
+      <div>
+        {{ row.startDate | date: 'd MMM y' }}
+        @if (row.endDate) {
+          <br /><span class="muted">to {{ row.endDate | date: 'd MMM y' }}</span>
+        }
+      </div>
+    </ng-template>
+    <ng-template appCell="progress" let-row>
+      @if (row.taskCount === 0) {
+        <span class="muted">No tasks yet</span>
+      } @else {
+        <div class="progress">
+          <span
+            class="progress__track"
+            role="progressbar"
+            aria-label="Tasks done"
+            [attr.aria-valuenow]="percent(row)"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span class="progress__bar" [style.width.%]="percent(row)"></span>
+          </span>
+          <span class="progress__label">{{ row.doneCount }} of {{ row.taskCount }} done</span>
+        </div>
+      }
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>
+
+<app-project-form-dialog
+  [open]="formOpen()"
+  [canChooseManager]="isAdmin()"
+  (closed)="formOpen.set(false)"
+  (saved)="onCreated($event)"
+/>

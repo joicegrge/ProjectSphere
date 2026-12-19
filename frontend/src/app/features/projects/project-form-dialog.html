@@ -1,0 +1,116 @@
+<app-dialog
+  [heading]="isEdit() ? 'Edit project' : 'New project'"
+  [open]="open()"
+  [busy]="saving()"
+  (closed)="closed.emit()"
+>
+  <form novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (errorMessage()) {
+      <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-grid">
+      <div class="form-grid__wide">
+        <app-form-field label="Project name" for="project-name" [error]="error('name')">
+          <input
+            class="field__input"
+            id="project-name"
+            formControlName="name"
+            [attr.aria-invalid]="!!error('name')"
+            [attr.aria-describedby]="error('name') ? 'project-name-error' : null"
+          />
+        </app-form-field>
+      </div>
+
+      <div class="form-grid__wide">
+        <app-form-field
+          label="Description"
+          for="project-description"
+          [optional]="true"
+          [error]="error('description')"
+        >
+          <textarea
+            class="field__input field__input--area"
+            id="project-description"
+            rows="3"
+            formControlName="description"
+          ></textarea>
+        </app-form-field>
+      </div>
+
+      <app-form-field label="Status" for="project-status">
+        <select class="field__input" id="project-status" formControlName="status">
+          @for (option of statuses; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Priority" for="project-priority">
+        <select class="field__input" id="project-priority" formControlName="priority">
+          @for (option of priorities; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Start date" for="project-start" [error]="error('startDate')">
+        <input
+          class="field__input"
+          id="project-start"
+          type="date"
+          formControlName="startDate"
+          [attr.aria-invalid]="!!error('startDate')"
+          [attr.aria-describedby]="error('startDate') ? 'project-start-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="End date"
+        for="project-end"
+        [optional]="true"
+        [error]="error('endDate')"
+      >
+        <input
+          class="field__input"
+          id="project-end"
+          type="date"
+          formControlName="endDate"
+          [attr.aria-invalid]="!!error('endDate')"
+          [attr.aria-describedby]="error('endDate') ? 'project-end-error' : null"
+        />
+      </app-form-field>
+
+      @if (canChooseManager()) {
+        <div class="form-grid__wide">
+          <app-form-field
+            label="Project manager"
+            for="project-manager"
+            hint="Only Project Managers and Organization Admins can manage a project."
+            [error]="error('managerId')"
+          >
+            <select class="field__input" id="project-manager" formControlName="managerId">
+              @for (person of managers(); track person.id) {
+                <option [value]="person.id">{{ person.fullName }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="saving()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      <button class="button button--primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create project' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

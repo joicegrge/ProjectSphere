@@ -1,0 +1,87 @@
+<app-page-header
+  heading="Roles & permissions"
+  text="Choose what Project Managers and Team Members may do in your organization."
+>
+  <button
+    class="button button--secondary"
+    type="button"
+    [disabled]="!dirty() || saving()"
+    (click)="discard()"
+  >
+    Discard changes
+  </button>
+  <button
+    class="button button--primary"
+    type="button"
+    [disabled]="!dirty() || saving()"
+    (click)="save()"
+  >
+    {{ saving() ? 'Saving…' : 'Save changes' }}
+  </button>
+</app-page-header>
+
+@if (loadError()) {
+  <p class="alert alert--error" role="alert">{{ loadError() }}</p>
+  <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+} @else if (loading()) {
+  <section class="card">
+    <span class="skeleton" role="status" aria-label="Loading permissions"></span>
+  </section>
+} @else {
+  <section class="card card--flush">
+    <div class="matrix">
+      <table class="matrix__table">
+        <caption class="visually-hidden">
+          What each role may do
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Permission</th>
+            <th scope="col" class="matrix__role">Organization Admin</th>
+            @for (role of roles; track role.key) {
+              <th scope="col" class="matrix__role">{{ role.label }}</th>
+            }
+          </tr>
+        </thead>
+        @for (group of groups(); track group.name) {
+          <tbody>
+            <tr class="matrix__group">
+              <th scope="colgroup" [attr.colspan]="roles.length + 2">{{ group.name }}</th>
+            </tr>
+            @for (permission of group.permissions; track permission.key) {
+              <tr>
+                <th scope="row" class="matrix__permission">
+                  {{ permission.label }}
+                  <span class="muted">{{ permission.hint }}</span>
+                </th>
+                <td class="matrix__role">
+                  <!-- Administrators always have everything, so they cannot lock themselves out -->
+                  <input
+                    type="checkbox"
+                    checked
+                    disabled
+                    [attr.aria-label]="permission.label + ' for Organization Admin, always allowed'"
+                  />
+                </td>
+                @for (role of roles; track role.key) {
+                  <td class="matrix__role">
+                    <input
+                      type="checkbox"
+                      [checked]="isAllowed(role.key, permission.key)"
+                      [attr.aria-label]="permission.label + ' for ' + role.label"
+                      (change)="toggle(role.key, permission.key, $any($event.target).checked)"
+                    />
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        }
+      </table>
+    </div>
+  </section>
+  <p class="muted matrix__note">
+    Organization Admins always have every permission. People see a change in their menu the next
+    time they sign in.
+  </p>
+}

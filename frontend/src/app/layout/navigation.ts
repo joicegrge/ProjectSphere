@@ -29,6 +29,12 @@ const WORKSPACE_MENU: NavItem[] = [
   { label: 'Notifications', path: '/workspace/notifications', icon: 'bell' },
   { label: 'Users', path: '/workspace/users', icon: 'users', roles: ['org_admin'] },
   {
+    label: 'Roles & permissions',
+    path: '/workspace/permissions',
+    icon: 'shield',
+    roles: ['org_admin'],
+  },
+  {
     label: 'Organization',
     path: '/workspace/organization',
     icon: 'building',

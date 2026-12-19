@@ -1,0 +1,15 @@
+.profile {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 36rem;
+
+  &__facts {
+    margin-bottom: var(--space-3);
+  }
+
+  &__fields {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+}

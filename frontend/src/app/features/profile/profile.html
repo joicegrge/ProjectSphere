@@ -1,0 +1,143 @@
+<app-page-header heading="My profile" text="Your account details on ProjectSphere." />
+
+@if (user(); as user) {
+  <div class="profile">
+    <section class="card">
+      <h2 class="card__heading">Account</h2>
+      <dl class="details profile__facts">
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+        <dt>Role</dt>
+        <dd>{{ roleLabels[user.role] }}</dd>
+        @if (user.organization; as organization) {
+          <dt>Organization</dt>
+          <dd>{{ organization.name }}</dd>
+        }
+      </dl>
+      <p class="muted">Your email and role are set by an administrator.</p>
+
+      <form novalidate [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
+        @if (detailsError()) {
+          <p class="alert alert--error" role="alert">{{ detailsError() }}</p>
+        }
+        <div class="profile__fields">
+          <app-form-field label="Full name" for="me-name" [error]="detailsMessage('fullName')">
+            <input
+              class="field__input"
+              id="me-name"
+              autocomplete="name"
+              formControlName="fullName"
+              [attr.aria-invalid]="!!detailsMessage('fullName')"
+              [attr.aria-describedby]="detailsMessage('fullName') ? 'me-name-error' : null"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Job title"
+            for="me-title"
+            [optional]="true"
+            [error]="detailsMessage('jobTitle')"
+          >
+            <input
+              class="field__input"
+              id="me-title"
+              autocomplete="organization-title"
+              formControlName="jobTitle"
+            />
+          </app-form-field>
+          <app-form-field
+            label="Phone"
+            for="me-phone"
+            [optional]="true"
+            [error]="detailsMessage('phone')"
+          >
+            <input
+              class="field__input"
+              id="me-phone"
+              type="tel"
+              autocomplete="tel"
+              formControlName="phone"
+            />
+          </app-form-field>
+        </div>
+        <div class="form-actions">
+          <button
+            class="button button--primary"
+            type="submit"
+            [disabled]="savingDetails() || detailsForm.pristine"
+          >
+            {{ savingDetails() ? 'Saving…' : 'Save details' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 class="card__heading">Change password</h2>
+      <p class="muted">
+        You will be signed out everywhere and sign in again with the new password.
+      </p>
+      <form novalidate [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+        @if (passwordError()) {
+          <p class="alert alert--error" role="alert">{{ passwordError() }}</p>
+        }
+        <div class="profile__fields">
+          <app-form-field
+            label="Current password"
+            for="me-current"
+            [error]="passwordMessage('currentPassword')"
+          >
+            <input
+              class="field__input"
+              id="me-current"
+              type="password"
+              autocomplete="current-password"
+              formControlName="currentPassword"
+              [attr.aria-invalid]="!!passwordMessage('currentPassword')"
+              [attr.aria-describedby]="
+                passwordMessage('currentPassword') ? 'me-current-error' : null
+              "
+            />
+          </app-form-field>
+          <app-form-field
+            label="New password"
+            for="me-new"
+            hint="At least 8 characters, with a letter and a number."
+            [error]="passwordMessage('newPassword')"
+          >
+            <input
+              class="field__input"
+              id="me-new"
+              type="password"
+              autocomplete="new-password"
+              formControlName="newPassword"
+              [attr.aria-invalid]="!!passwordMessage('newPassword')"
+              [attr.aria-describedby]="passwordMessage('newPassword') ? 'me-new-error' : null"
+            />
+          </app-form-field>
+          <app-form-field
+            label="New password again"
+            for="me-confirm"
+            [error]="passwordMessage('confirmPassword')"
+          >
+            <input
+              class="field__input"
+              id="me-confirm"
+              type="password"
+              autocomplete="new-password"
+              formControlName="confirmPassword"
+              [attr.aria-invalid]="!!passwordMessage('confirmPassword')"
+              [attr.aria-describedby]="
+                passwordMessage('confirmPassword') ? 'me-confirm-error' : null
+              "
+            />
+          </app-form-field>
+        </div>
+        <div class="form-actions">
+          <button class="button button--primary" type="submit" [disabled]="savingPassword()">
+            {{ savingPassword() ? 'Changing…' : 'Change password' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

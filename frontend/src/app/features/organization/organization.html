@@ -1,0 +1,101 @@
+<app-page-header
+  heading="Organization"
+  text="The company profile. The people of your organization can read it."
+/>
+
+<section class="card organization">
+  @if (loadError()) {
+    <p class="alert alert--error" role="alert">{{ loadError() }}</p>
+    <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+  } @else if (loading()) {
+    <span class="skeleton" role="status" aria-label="Loading the organization"></span>
+  } @else {
+    <form novalidate [formGroup]="form" (ngSubmit)="save()">
+      @if (errorMessage()) {
+        <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <dl class="details organization__code">
+        <dt>Organization code</dt>
+        <dd>
+          <strong>{{ code() }}</strong>
+          <span class="muted"> · It identifies your organization and cannot be changed.</span>
+        </dd>
+      </dl>
+
+      <div class="form-grid">
+        <app-form-field label="Organization name" for="org-name" [error]="error('name')">
+          <input
+            class="field__input"
+            id="org-name"
+            formControlName="name"
+            [attr.aria-invalid]="!!error('name')"
+            [attr.aria-describedby]="error('name') ? 'org-name-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Website"
+          for="org-website"
+          [optional]="true"
+          [error]="error('website')"
+        >
+          <input
+            class="field__input"
+            id="org-website"
+            type="url"
+            placeholder="https://"
+            formControlName="website"
+            [attr.aria-invalid]="!!error('website')"
+            [attr.aria-describedby]="error('website') ? 'org-website-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field label="Contact person" for="org-contact" [error]="error('contactName')">
+          <input
+            class="field__input"
+            id="org-contact"
+            formControlName="contactName"
+            [attr.aria-invalid]="!!error('contactName')"
+            [attr.aria-describedby]="error('contactName') ? 'org-contact-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field label="Contact email" for="org-email" [error]="error('contactEmail')">
+          <input
+            class="field__input"
+            id="org-email"
+            type="email"
+            formControlName="contactEmail"
+            [attr.aria-invalid]="!!error('contactEmail')"
+            [attr.aria-describedby]="error('contactEmail') ? 'org-email-error' : null"
+          />
+        </app-form-field>
+
+        <app-form-field
+          label="Contact phone"
+          for="org-phone"
+          [optional]="true"
+          [error]="error('contactPhone')"
+        >
+          <input class="field__input" id="org-phone" type="tel" formControlName="contactPhone" />
+        </app-form-field>
+
+        <app-form-field
+          label="Address"
+          for="org-address"
+          [optional]="true"
+          [error]="error('address')"
+        >
+          <input class="field__input" id="org-address" formControlName="address" />
+        </app-form-field>
+      </div>
+
+      <div class="form-actions">
+        <button class="button button--primary" type="submit" [disabled]="saving() || form.pristine">
+          {{ saving() ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

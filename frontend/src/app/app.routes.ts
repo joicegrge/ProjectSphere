@@ -95,8 +95,26 @@ export const routes: Routes = [
       comingSoon('projects', 'Projects'),
       comingSoon('tasks', 'Tasks'),
       comingSoon('notifications', 'Notifications'),
-      comingSoon('users', 'Users', orgAdminOnly),
-      comingSoon('organization', 'Organization', orgAdminOnly),
+      {
+        path: 'users',
+        title: 'Users | ProjectSphere',
+        ...orgAdminOnly,
+        loadComponent: () => import('./features/users/users').then((m) => m.Users),
+      },
+      {
+        path: 'permissions',
+        title: 'Roles & permissions | ProjectSphere',
+        ...orgAdminOnly,
+        loadComponent: () =>
+          import('./features/permissions/permissions').then((m) => m.Permissions),
+      },
+      {
+        path: 'organization',
+        title: 'Organization | ProjectSphere',
+        ...orgAdminOnly,
+        loadComponent: () =>
+          import('./features/organization/organization').then((m) => m.OrganizationPage),
+      },
       {
         path: 'support-access',
         title: 'Support access | ProjectSphere',

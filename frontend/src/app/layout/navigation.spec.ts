@@ -20,6 +20,11 @@ describe('menuFor', () => {
     expect(labels('team_member')).not.toContain('Users');
   });
 
+  it('shows roles and permissions only to the Organization Admin', () => {
+    expect(labels('org_admin')).toContain('Roles & permissions');
+    expect(labels('project_manager')).not.toContain('Roles & permissions');
+  });
+
   it('shows support access requests only to the Organization Admin', () => {
     expect(labels('org_admin')).toContain('Support access');
     expect(labels('project_manager')).not.toContain('Support access');

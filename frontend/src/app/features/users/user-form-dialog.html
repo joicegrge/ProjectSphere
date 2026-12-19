@@ -1,0 +1,100 @@
+<app-dialog
+  [heading]="isEdit() ? 'Edit user' : 'Add user'"
+  [open]="open()"
+  [busy]="saving()"
+  (closed)="closed.emit()"
+>
+  <form novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (errorMessage()) {
+      <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-grid">
+      <app-form-field label="Full name" for="user-name" [error]="error('fullName')">
+        <input
+          class="field__input"
+          id="user-name"
+          autocomplete="off"
+          formControlName="fullName"
+          [attr.aria-invalid]="!!error('fullName')"
+          [attr.aria-describedby]="error('fullName') ? 'user-name-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Email"
+        for="user-email"
+        hint="The user signs in with this address."
+        [error]="error('email')"
+      >
+        <input
+          class="field__input"
+          id="user-email"
+          type="email"
+          autocomplete="off"
+          formControlName="email"
+          [attr.aria-invalid]="!!error('email')"
+          [attr.aria-describedby]="error('email') ? 'user-email-error' : null"
+        />
+      </app-form-field>
+
+      <app-form-field
+        label="Role"
+        for="user-role"
+        [hint]="isSelf() ? 'You cannot change your own role. Ask another administrator.' : ''"
+      >
+        <select class="field__input" id="user-role" formControlName="role">
+          @for (option of roleOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Job title"
+        for="user-title"
+        [optional]="true"
+        [error]="error('jobTitle')"
+      >
+        <input class="field__input" id="user-title" formControlName="jobTitle" />
+      </app-form-field>
+
+      <app-form-field label="Phone" for="user-phone" [optional]="true" [error]="error('phone')">
+        <input class="field__input" id="user-phone" type="tel" formControlName="phone" />
+      </app-form-field>
+
+      @if (!isEdit()) {
+        <app-form-field
+          label="Temporary password"
+          for="user-password"
+          hint="Tell the user in person. They can change it on their profile page."
+          [error]="error('password')"
+        >
+          <input
+            class="field__input"
+            id="user-password"
+            type="password"
+            autocomplete="new-password"
+            formControlName="password"
+            [attr.aria-invalid]="!!error('password')"
+            [attr.aria-describedby]="error('password') ? 'user-password-error' : null"
+          />
+        </app-form-field>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="saving()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      <button class="button button--primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add user' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

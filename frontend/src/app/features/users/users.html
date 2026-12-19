@@ -1,0 +1,145 @@
+<app-page-header heading="Users" text="The people of your organization and what they do.">
+  <button class="button button--primary" type="button" (click)="add()">Add user</button>
+</app-page-header>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <label class="visually-hidden" for="user-search">Search users</label>
+      <input
+        class="field__input"
+        id="user-search"
+        type="search"
+        placeholder="Search by name, email or job title"
+        (input)="onSearch($event)"
+      />
+    </div>
+    <label class="visually-hidden" for="user-role-filter">Filter by role</label>
+    <select
+      class="field__input toolbar__select"
+      id="user-role-filter"
+      (change)="onRoleFilter($event)"
+    >
+      <option value="">All roles</option>
+      <option value="org_admin">Organization Admin</option>
+      <option value="project_manager">Project Manager</option>
+      <option value="team_member">Team Member</option>
+    </select>
+    <label class="visually-hidden" for="user-status-filter">Filter by status</label>
+    <select
+      class="field__input toolbar__select"
+      id="user-status-filter"
+      (change)="onStatusFilter($event)"
+    >
+      <option value="">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+
+  <app-data-table
+    caption="Users of the organization"
+    emptyHeading="No users found"
+    emptyText="Try a different search or filter."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    [sort]="sort()"
+    (sortChange)="onSort($event)"
+    (retry)="list.reload()"
+  >
+    <!-- One wrapper per cell: on phones, every direct child becomes a grid item -->
+    <ng-template appCell="name" let-row>
+      <div>
+        <strong>{{ row.fullName }}</strong>
+        @if (row.id === selfId()) {
+          <span class="muted"> (you)</span>
+        }
+        <br />
+        <span class="muted">{{ row.email }}</span>
+      </div>
+    </ng-template>
+    <ng-template appCell="role" let-row>{{ roleLabel(row.role) }}</ng-template>
+    <ng-template appCell="status" let-row><app-status-badge [value]="row.status" /></ng-template>
+    <ng-template appCell="lastLoginAt" let-row>
+      {{ row.lastLoginAt ? (row.lastLoginAt | date: 'd MMM y, h:mm a') : 'Never' }}
+    </ng-template>
+    <ng-template appCell="actions" let-row>
+      <div class="row-actions">
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          [attr.aria-label]="'Edit ' + row.fullName"
+          (click)="edit(row)"
+        >
+          Edit
+        </button>
+        <!-- Not offered for yourself: you could lock yourself out -->
+        @if (row.id !== selfId()) {
+          <button
+            class="button button--secondary button--small"
+            type="button"
+            [attr.aria-label]="'Reset the password of ' + row.fullName"
+            (click)="resetTarget.set(row)"
+          >
+            Reset password
+          </button>
+          @if (row.status === 'active') {
+            <button
+              class="button button--secondary button--small"
+              type="button"
+              [attr.aria-label]="'Deactivate ' + row.fullName"
+              (click)="statusChange.set({ user: row, status: 'inactive' })"
+            >
+              Deactivate
+            </button>
+          } @else {
+            <button
+              class="button button--secondary button--small"
+              type="button"
+              [attr.aria-label]="'Activate ' + row.fullName"
+              (click)="statusChange.set({ user: row, status: 'active' })"
+            >
+              Activate
+            </button>
+          }
+        }
+      </div>
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>
+
+<app-user-form-dialog
+  [open]="formOpen()"
+  [user]="editing()"
+  [selfId]="selfId()"
+  (closed)="formOpen.set(false)"
+  (saved)="onSaved()"
+/>
+
+<app-reset-password-dialog
+  [user]="resetTarget()"
+  (closed)="resetTarget.set(null)"
+  (done)="resetTarget.set(null)"
+/>
+
+<app-confirm-dialog
+  [heading]="statusChange()?.status === 'inactive' ? 'Deactivate user?' : 'Activate user?'"
+  [message]="confirmText()"
+  [confirmLabel]="statusChange()?.status === 'inactive' ? 'Deactivate' : 'Activate'"
+  [danger]="statusChange()?.status === 'inactive'"
+  [open]="statusChange() !== null"
+  [busy]="statusBusy()"
+  (confirmed)="applyStatusChange()"
+  (cancelled)="statusChange.set(null)"
+/>

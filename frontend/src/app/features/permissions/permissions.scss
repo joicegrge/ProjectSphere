@@ -1,0 +1,61 @@
+.matrix {
+  overflow-x: auto; // on a phone, the table scrolls sideways instead of breaking the page
+
+  &__table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--color-border);
+      text-align: left;
+    }
+
+    thead th {
+      color: var(--color-muted);
+      background: var(--color-canvas);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+
+    tbody:last-child tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+
+  &__role {
+    width: 8.5rem;
+    text-align: center !important;
+
+    input {
+      width: 1.125rem;
+      height: 1.125rem;
+      margin: 0;
+      accent-color: var(--color-navy);
+    }
+  }
+
+  &__group th {
+    color: var(--color-navy);
+    background: var(--color-info-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  &__permission {
+    min-width: 12rem;
+    font-weight: 500;
+
+    .muted {
+      display: block;
+      font-weight: 400;
+    }
+  }
+
+  &__note {
+    margin-top: var(--space-4);
+  }
+}

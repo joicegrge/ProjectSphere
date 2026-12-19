@@ -17,10 +17,15 @@ Angular, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL.
 ```
 backend/
   cmd/api/               entry point, wiring only
+  cmd/migrate/           applies and creates migrations
+  cmd/seed/              sample data for development
   internal/
     config/              environment settings
     logger/              structured logging
-    database/            PostgreSQL connection
+    database/            PostgreSQL connection, transactions, migrator
+    domain/              roles, statuses, priorities and permissions
+    security/            password hashing
+    testdb/              real, empty database for each test
     server/              router: every URL is listed here
     middleware/          code that runs around every request
     handlers/            HTTP: read request, call service, write response
@@ -28,7 +33,8 @@ backend/
     repositories/        Ent database queries            (from Part 2)
     dto/                 JSON request and response shapes
     apperror/            errors that are safe to show to clients
-  ent/schema/            database tables                 (from Part 1)
+  ent/schema/            database tables (the rest of ent/ is generated)
+  migrations/            versioned SQL files
 frontend/src/
   app/core/              app-wide models, services, guards, interceptors
   app/shared/            reusable components             (from Part 4)
@@ -57,7 +63,9 @@ docs/                    requirements, setup, lessons, diagrams
 - Handlers report failures with `c.Error(err)`. Only `middleware/errors.go`
   writes error responses.
 - Use `apperror` for expected failures. Any other error becomes a generic 500.
-- Use a transaction when one action writes to more than one table.
+- Use `database.WithTx` when one action writes to more than one table.
+- After changing `ent/schema`: run `go generate ./ent`, then
+  `go run ./cmd/migrate diff NAME`, and review the SQL file before applying it.
 
 ## Frontend rules
 
@@ -76,6 +84,8 @@ Say what a block is for and why it exists. Do not repeat what the code already s
 | Task | Folder | Command |
 |---|---|---|
 | Run API | backend | `go run ./cmd/api` |
+| Apply migrations | backend | `go run ./cmd/migrate up` |
+| Load sample data | backend | `go run ./cmd/seed` |
 | Test API | backend | `go vet ./...` then `go test ./...` |
 | Format API | backend | `gofmt -w .` |
 | Run app | frontend | `npm start` |

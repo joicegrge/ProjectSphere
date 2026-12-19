@@ -37,8 +37,8 @@ does far less damage. This is called *least privilege*.
 
 ## 3. Tell the backend how to connect
 
-In the `backend` folder, copy `.env.example` to `.env`. Then replace `CHANGE_ME` in
-`.env` with your password:
+In the `backend` folder, copy `.env.example` to `.env`. Then replace both `CHANGE_ME`
+values in `.env` with your password:
 
 ```
 DATABASE_URL=postgres://projectsphere_app:CHANGE_ME@localhost:5432/projectsphere?sslmode=disable
@@ -51,6 +51,13 @@ DATABASE_URL=postgres://projectsphere_app:CHANGE_ME@localhost:5432/projectsphere
 
 Start the API with `go run ./cmd/api` in `backend`. It should print
 `database connected`.
+
+Then create the tables and load the sample data:
+
+```
+go run ./cmd/migrate up
+go run ./cmd/seed
+```
 
 | Message contains | Cause |
 |---|---|

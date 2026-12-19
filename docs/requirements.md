@@ -11,13 +11,13 @@ only when the feature works and was tested.
 - [x] Connected to the local PostgreSQL
 
 ## Part 1: Database
-- [ ] Ent schemas with relationships, foreign keys, constraints and indexes
-- [ ] Versioned migrations
-- [ ] Seed data
-- [ ] ER diagram
+- [x] Ent schemas with relationships, foreign keys, constraints and indexes
+- [x] Versioned migrations
+- [x] Seed data
+- [x] ER diagram
 
 ## Part 2: Authentication and security (backend)
-- [ ] Secure password hashing
+- [x] Secure password hashing
 - [ ] Login, logout and JWT authentication
 - [ ] Current-user profile
 - [ ] Four roles: Super Admin, Organization Admin, Project Manager, Team Member

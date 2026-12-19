@@ -17,9 +17,11 @@ with each organization's data kept separate.
 
 1. Create the database and `backend/.env` by following
    [docs/database-setup.md](docs/database-setup.md).
-2. Start the API:
+2. Create the tables, load the sample data and start the API:
    ```
    cd backend
+   go run ./cmd/migrate up
+   go run ./cmd/seed
    go run ./cmd/api
    ```
 3. In a second terminal, start the app:
@@ -40,6 +42,20 @@ Settings are read from `backend/.env` or from environment variables.
 | `PORT` | `8080` | Port of the API |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `DATABASE_URL` | none, required | PostgreSQL connection string |
+| `TEST_DATABASE_URL` | none | Separate database for automated tests |
+| `SEED_PASSWORD` | none | Password of the sample users, development only |
+
+## Sample users
+
+`go run ./cmd/seed` creates these accounts. They all use `SEED_PASSWORD`.
+
+| Role | Acme Technologies | Globex Solutions |
+|---|---|---|
+| Organization Admin | `admin@acme.test` | `admin@globex.test` |
+| Project Manager | `manager@acme.test` | `manager@globex.test` |
+| Team Member | `priya@acme.test`, `arjun@acme.test` | `nikhil@globex.test` |
+
+The Super Admin is `superadmin@projectsphere.test` and belongs to no organization.
 
 ## API
 
@@ -55,6 +71,8 @@ cd backend
 go test ./...
 ```
 
+Database tests use `TEST_DATABASE_URL` and are skipped when it is not set.
+
 ```
 cd frontend
 npm test -- --watch=false
@@ -62,5 +80,6 @@ npm test -- --watch=false
 
 ## Documentation
 
+- [docs/er-diagram.md](docs/er-diagram.md): database design
 - [AGENTS.md](AGENTS.md): structure, conventions and security rules
 - [docs/learning](docs/learning): an explanation of each part

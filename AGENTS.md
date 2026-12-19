@@ -1,0 +1,90 @@
+# ProjectSphere: project guide
+
+Rules for everyone who works on this repository.
+
+ProjectSphere is a multi-tenant project and task management platform. Many
+organizations share one application, and no organization may ever see another's data.
+
+- Requirements and progress: [docs/requirements.md](docs/requirements.md)
+- Setup: [README.md](README.md)
+
+## Stack (fixed by the assessment, do not replace)
+
+Angular, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL.
+
+## Structure
+
+```
+backend/
+  cmd/api/               entry point, wiring only
+  internal/
+    config/              environment settings
+    logger/              structured logging
+    database/            PostgreSQL connection
+    server/              router: every URL is listed here
+    middleware/          code that runs around every request
+    handlers/            HTTP: read request, call service, write response
+    services/            business rules and permissions   (from Part 2)
+    repositories/        Ent database queries            (from Part 2)
+    dto/                 JSON request and response shapes
+    apperror/            errors that are safe to show to clients
+  ent/schema/            database tables                 (from Part 1)
+frontend/src/
+  app/core/              app-wide models, services, guards, interceptors
+  app/shared/            reusable components             (from Part 4)
+  app/layout/            sidebar and header              (from Part 4)
+  app/features/          one folder per page or module
+  styles/_tokens.scss    colours and spacing
+skills/                  step-by-step guides for common tasks
+docs/                    requirements, setup, lessons, diagrams
+```
+
+## Security rules (never break these)
+
+1. The tenant ID comes only from the authenticated user on the server. Never read
+   it from a URL, query, header or request body.
+2. Every query on tenant data filters by tenant ID in the repository.
+3. A record of another tenant returns 404, not 403, so its existence stays hidden.
+4. Every protected endpoint checks the role on the backend. Hiding a button in
+   Angular is only for convenience.
+5. A Super Admin manages tenants but cannot read their business records unless
+   support access was explicitly authorized.
+6. Never log or commit passwords, tokens or connection strings.
+
+## Backend rules
+
+- Requests flow one way: handler -> service -> repository -> Ent.
+- Handlers report failures with `c.Error(err)`. Only `middleware/errors.go`
+  writes error responses.
+- Use `apperror` for expected failures. Any other error becomes a generic 500.
+- Use a transaction when one action writes to more than one table.
+
+## Frontend rules
+
+- Standalone components, signals for state, reactive forms for input.
+- Pages are lazy loaded in `app.routes.ts`.
+- Components never call `HttpClient` directly. They use a service.
+- Every page that loads data handles loading, error, empty and success.
+- Use the variables in `_tokens.scss`. Never hard-code a colour.
+
+## Comments
+
+Say what a block is for and why it exists. Do not repeat what the code already says.
+
+## Commands
+
+| Task | Folder | Command |
+|---|---|---|
+| Run API | backend | `go run ./cmd/api` |
+| Test API | backend | `go vet ./...` then `go test ./...` |
+| Format API | backend | `gofmt -w .` |
+| Run app | frontend | `npm start` |
+| Test app | frontend | `npm test -- --watch=false` |
+| Build app | frontend | `npm run build` |
+| Format app | frontend | `npm run format` |
+
+## Definition of done
+
+Both sides work together, tests pass, code is formatted, the checklist in
+`docs/requirements.md` is updated, a lesson is added in `docs/learning/`, and the
+work is committed with a clear message such as `feat(auth): add login endpoint`.

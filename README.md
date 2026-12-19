@@ -1,0 +1,66 @@
+# ProjectSphere
+
+A multi-tenant platform where organizations manage their projects, teams and tasks,
+with each organization's data kept separate.
+
+**Stack:** Angular, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL
+
+> In development. Progress is tracked in [docs/requirements.md](docs/requirements.md).
+
+## Prerequisites
+
+- Go 1.27 or newer
+- Node.js 26 and npm (the versions used for development)
+- PostgreSQL 18
+
+## Run locally
+
+1. Create the database and `backend/.env` by following
+   [docs/database-setup.md](docs/database-setup.md).
+2. Start the API:
+   ```
+   cd backend
+   go run ./cmd/api
+   ```
+3. In a second terminal, start the app:
+   ```
+   cd frontend
+   npm install
+   npm start
+   ```
+4. Open http://localhost:4200.
+
+## Configuration
+
+Settings are read from `backend/.env` or from environment variables.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `APP_ENV` | `development` | `development`, `test` or `production` |
+| `PORT` | `8080` | Port of the API |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
+| `DATABASE_URL` | none, required | PostgreSQL connection string |
+
+## API
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/health` | Is the server running? |
+| GET | `/api/v1/health/ready` | Can it also reach the database? |
+
+## Tests
+
+```
+cd backend
+go test ./...
+```
+
+```
+cd frontend
+npm test -- --watch=false
+```
+
+## Documentation
+
+- [AGENTS.md](AGENTS.md): structure, conventions and security rules
+- [docs/learning](docs/learning): an explanation of each part

@@ -57,7 +57,8 @@ docs/                    requirements, setup, lessons, diagrams
 4. Every protected endpoint checks the role on the backend. Hiding a button in
    Angular is only for convenience.
 5. A Super Admin manages tenants but cannot read their business records unless
-   support access was explicitly authorized.
+   support access was explicitly authorized. The tenant then comes from the approved
+   request (`SupportService.View`), is time-limited, and every view is recorded.
 6. Never log or commit passwords, tokens or connection strings.
 
 ## Backend rules
@@ -67,6 +68,10 @@ docs/                    requirements, setup, lessons, diagrams
   writes error responses.
 - Get the tenant only with `middleware.CurrentTenantID(c)`. Register tenant routes on
   `tenantArea` and Super Admin routes on `platform` in `router.go`.
+- List endpoints: `dto.PageQuery`, a maximum page size, and sorting only through an
+  allow-list of columns (see `tenantSortColumns`).
+- Rows that two people can change at once are changed with a condition, such as
+  `WHERE status = 'pending'`, and the service checks how many rows changed.
 - Use `apperror` for expected failures. Any other error becomes a generic 500.
 - Use `database.WithTx` when one action writes to more than one table.
 - After changing `ent/schema`: run `go generate ./ent`, then
@@ -86,6 +91,10 @@ docs/                    requirements, setup, lessons, diagrams
   `controlError` for forms, `ConfirmDialog` before risky actions, `ToastService` for
   results, `StatusBadge` for statuses.
 - Every page that loads data handles loading, error, empty and success.
+- Lists use `listLoader` (state, paging, stale answers), `DataTable` and `Pagination`.
+  Searching, sorting and paging are done by the backend.
+- A `<form>` needs `[formGroup]`. Without it, the submit button reloads the page.
+- Tests that open a dialog call `stubDialogElement()` first.
 - Use the variables in `_tokens.scss`. Never hard-code a colour.
 
 ## Comments

@@ -38,11 +38,11 @@ only when the feature works and was tested.
 
 ## Part 5: Super Admin
 - [x] Dashboard with the total number of tenants
-- [ ] Tenant list with name, contact details and status
-- [ ] Register tenants with a unique identifier
-- [ ] Activate and deactivate tenants
-- [ ] Platform settings and overall activity
-- [ ] No access to tenant records without explicitly authorized support access
+- [x] Tenant list with name, contact details and status
+- [x] Register tenants with a unique identifier
+- [x] Activate and deactivate tenants
+- [x] Platform settings and overall activity
+- [x] No access to tenant records without explicitly authorized support access
 
 ## Part 6: Organization and users
 - [ ] Company profile

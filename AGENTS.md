@@ -38,10 +38,11 @@ backend/
   apidocs/               generated Swagger documentation
 frontend/src/
   app/core/              app-wide models, services, guards, interceptors
-  app/shared/            reusable components             (from Part 4)
-  app/layout/            sidebar and header              (from Part 4)
+  app/shared/            reusable components
+  app/layout/            top bar, later also the sidebar
   app/features/          one folder per page or module
   styles/_tokens.scss    colours and spacing
+  styles/_controls.scss  shared look of buttons, fields and messages
 skills/                  step-by-step guides for common tasks
 docs/                    requirements, setup, lessons, diagrams
 ```
@@ -75,6 +76,8 @@ docs/                    requirements, setup, lessons, diagrams
 - Standalone components, signals for state, reactive forms for input.
 - Pages are lazy loaded in `app.routes.ts`.
 - Components never call `HttpClient` directly. They use a service.
+- Failed requests arrive as an `ApiError` from the interceptor. Show `error.message`.
+- Protect every new page with `allowRoles(...)` in `app.routes.ts`.
 - Every page that loads data handles loading, error, empty and success.
 - Use the variables in `_tokens.scss`. Never hard-code a colour.
 

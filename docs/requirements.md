@@ -27,9 +27,9 @@ only when the feature works and was tested.
 - [x] OpenAPI/Swagger documentation started
 
 ## Part 3: Login page
-- [ ] One common login page with a validated reactive form
-- [ ] HTTP interceptor for JWT and common errors
-- [ ] Route guards and redirect by role
+- [x] One common login page with a validated reactive form
+- [x] HTTP interceptor for JWT and common errors
+- [x] Route guards and redirect by role
 
 ## Part 4: Layout and shared components
 - [ ] Role-based navigation for the Admin and Tenant areas

@@ -296,8 +296,8 @@ func toProjectDetailResponse(detail *services.ProjectDetail) dto.ProjectDetailRe
 	}
 	sort.Slice(members, func(a, b int) bool { return members[a].FullName < members[b].FullName })
 
-	// The member count shows the people in "members". The manager is counted by the
-	// list too, so that both views say the same.
+	// The list and the detail count the same way: the people who joined. The manager
+	// is part of the project anyway and is not counted.
 	counts := detail.Counts
 	counts.Members = len(members)
 	return dto.ProjectDetailResponse{

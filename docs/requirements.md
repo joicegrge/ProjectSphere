@@ -50,10 +50,10 @@ only when the feature works and was tested.
 - [x] Assign roles and manage permissions
 
 ## Part 7: Projects
-- [ ] Create, read, update and delete
-- [ ] Dates, priority and status
-- [ ] Project manager and members
-- [ ] Search, filter, sort and pagination
+- [x] Create, read, update and delete
+- [x] Dates, priority and status
+- [x] Project manager and members
+- [x] Search, filter, sort and pagination
 
 ## Part 8: Tasks and My Tasks
 - [ ] Create, read, update and delete

@@ -73,6 +73,11 @@ docs/                    requirements, setup, lessons, diagrams
 - Every query and update on a tenant's users or records filters by the tenant ID, and a
   record of another tenant answers 404. An action that could lock the organization out
   (own role, own status) is refused.
+- Records that only some users may see (projects, tasks) are limited in the query itself, in
+  a scope such as `ProjectScope`, so an invisible record answers 404. Changing one is checked
+  in this order: visible (404), allowed for this record (403), has the permission (403).
+- Permissions that an administrator can switch (`domain.Permission`) are checked with
+  `Authorizer` on every request. They are never read from the token.
 - Rows that two people can change at once are changed with a condition, such as
   `WHERE status = 'pending'`, and the service checks how many rows changed.
 - Use `apperror` for expected failures. Any other error becomes a generic 500.
@@ -101,6 +106,8 @@ docs/                    requirements, setup, lessons, diagrams
   never inside `computed()`, an event handler or a callback.
 - Table cells with several lines need one wrapper element, or they break on phones.
 - Tests that open a dialog call `stubDialogElement()` first.
+- Show buttons from the `access` flags of the server or `SessionService.can(...)`, never
+  from a guess. The server checks again.
 - Use the variables in `_tokens.scss`. Never hard-code a colour.
 
 ## Comments

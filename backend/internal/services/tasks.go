@@ -26,11 +26,12 @@ import (
 type TaskService struct {
 	store *repositories.Store
 	authz *Authorizer
+	files FileStore
 }
 
 // NewTaskService creates the service.
-func NewTaskService(store *repositories.Store, authz *Authorizer) *TaskService {
-	return &TaskService{store: store, authz: authz}
+func NewTaskService(store *repositories.Store, authz *Authorizer, files FileStore) *TaskService {
+	return &TaskService{store: store, authz: authz, files: files}
 }
 
 // TaskInput holds the fields of a task as the client sends them.
@@ -194,6 +195,12 @@ func (s *TaskService) Delete(ctx context.Context, actor Actor, tenantID, id uuid
 	if err := s.authz.Require(ctx, actor.Identity, domain.PermTaskDelete); err != nil {
 		return err
 	}
+	// The database removes the file records with the task. The files on disk are found
+	// first, and removed after the task is gone.
+	files, err := s.store.Attachments.FilesOfTask(ctx, tenantID, id)
+	if err != nil {
+		return fmt.Errorf("list files of the task: %w", err)
+	}
 	err = s.store.InTx(ctx, func(tx *repositories.Store) error {
 		if _, err := tx.Tasks.Delete(ctx, tenantID, id); err != nil {
 			return err
@@ -204,6 +211,7 @@ func (s *TaskService) Delete(ctx context.Context, actor Actor, tenantID, id uuid
 	if err != nil {
 		return fmt.Errorf("delete task: %w", err)
 	}
+	removeFiles(s.files, tenantID, files)
 	return nil
 }
 

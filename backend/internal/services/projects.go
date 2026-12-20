@@ -28,11 +28,12 @@ const dateLayout = "2006-01-02"
 type ProjectService struct {
 	store *repositories.Store
 	authz *Authorizer
+	files FileStore
 }
 
 // NewProjectService creates the service.
-func NewProjectService(store *repositories.Store, authz *Authorizer) *ProjectService {
-	return &ProjectService{store: store, authz: authz}
+func NewProjectService(store *repositories.Store, authz *Authorizer, files FileStore) *ProjectService {
+	return &ProjectService{store: store, authz: authz, files: files}
 }
 
 // ProjectInput holds the fields of a project as the client sends them.
@@ -212,6 +213,11 @@ func (s *ProjectService) Delete(ctx context.Context, actor Actor, tenantID, id u
 	if err != nil {
 		return err
 	}
+	// The files of all its tasks are found first, and removed after the project is gone.
+	files, err := s.store.Attachments.FilesOfProject(ctx, tenantID, id)
+	if err != nil {
+		return fmt.Errorf("list files of the project: %w", err)
+	}
 	err = s.store.InTx(ctx, func(tx *repositories.Store) error {
 		if _, err := tx.Projects.Delete(ctx, tenantID, id); err != nil {
 			return err
@@ -222,6 +228,7 @@ func (s *ProjectService) Delete(ctx context.Context, actor Actor, tenantID, id u
 	if err != nil {
 		return fmt.Errorf("delete project: %w", err)
 	}
+	removeFiles(s.files, tenantID, files)
 	return nil
 }
 

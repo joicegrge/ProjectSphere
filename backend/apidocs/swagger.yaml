@@ -174,6 +174,37 @@ definitions:
     required:
     - hours
     type: object
+  dto.AttachmentAccessResponse:
+    properties:
+      delete:
+        type: boolean
+    type: object
+  dto.AttachmentListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.AttachmentResponse'
+        type: array
+      maxUploadMb:
+        type: integer
+    type: object
+  dto.AttachmentResponse:
+    properties:
+      access:
+        $ref: '#/definitions/dto.AttachmentAccessResponse'
+      contentType:
+        type: string
+      createdAt:
+        type: string
+      fileName:
+        type: string
+      id:
+        type: string
+      sizeBytes:
+        type: integer
+      uploadedBy:
+        $ref: '#/definitions/dto.PersonResponse'
+    type: object
   dto.ChangePasswordRequest:
     properties:
       currentPassword:
@@ -184,6 +215,50 @@ definitions:
     required:
     - currentPassword
     - newPassword
+    type: object
+  dto.CommentAccessResponse:
+    properties:
+      delete:
+        type: boolean
+      edit:
+        type: boolean
+    type: object
+  dto.CommentPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.CommentResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
+  dto.CommentRequest:
+    properties:
+      body:
+        maxLength: 5000
+        type: string
+    required:
+    - body
+    type: object
+  dto.CommentResponse:
+    properties:
+      access:
+        $ref: '#/definitions/dto.CommentAccessResponse'
+      author:
+        $ref: '#/definitions/dto.PersonResponse'
+      body:
+        type: string
+      createdAt:
+        type: string
+      edited:
+        type: boolean
+      id:
+        type: string
     type: object
   dto.CreateTaskRequest:
     properties:
@@ -891,6 +966,55 @@ info:
   title: ProjectSphere API
   version: "1.0"
 paths:
+  /attachments/{id}:
+    delete:
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a file
+      tags:
+      - Files
+  /attachments/{id}/download:
+    get:
+      description: Only people who can see the task get the file.
+      parameters:
+      - description: File ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download a file
+      tags:
+      - Files
   /auth/change-password:
     post:
       consumes:
@@ -1013,6 +1137,65 @@ paths:
       summary: Edit my profile
       tags:
       - Authentication
+  /comments/{id}:
+    delete:
+      parameters:
+      - description: Comment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a comment
+      tags:
+      - Comments
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Comment ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: The new text
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CommentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.CommentResponse'
+        "403":
+          description: Not your comment
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Edit a comment
+      tags:
+      - Comments
   /health:
     get:
       produces:
@@ -2080,6 +2263,147 @@ paths:
       summary: Edit a task
       tags:
       - Tasks
+  /tasks/{id}/attachments:
+    get:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AttachmentListResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Files of a task
+      tags:
+      - Files
+    post:
+      consumes:
+      - multipart/form-data
+      description: Send the file in the form field "file". The size limit is a platform
+        setting.
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: The file
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.AttachmentResponse'
+        "403":
+          description: No permission to upload
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: The file is too large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Empty, or a type that is not allowed
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload a file to a task
+      tags:
+      - Files
+  /tasks/{id}/comments:
+    get:
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.CommentPage'
+        "404":
+          description: Not found, or not visible to this user
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Comments of a task
+      tags:
+      - Comments
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: The comment
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.CommentResponse'
+        "403":
+          description: No permission to comment
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Write a comment
+      tags:
+      - Comments
   /tasks/{id}/status:
     patch:
       consumes:

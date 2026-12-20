@@ -29,6 +29,7 @@ type testApp struct {
 	router *gin.Engine
 	client *ent.Client
 
+	uploadDir    string // where the API keeps uploaded files
 	acme, globex *ent.Tenant
 }
 
@@ -64,10 +65,10 @@ func newTestApp(t *testing.T) *testApp {
 		return tenant
 	}
 
-	app := &testApp{t: t, client: client, acme: newTenant("acme"), globex: newTenant("globex")}
+	app := &testApp{t: t, client: client, uploadDir: t.TempDir(), acme: newTenant("acme"), globex: newTenant("globex")}
 	newUser("root@platform.test", domain.RoleSuperAdmin).ExecX(ctx)
 
-	cfg := config.Config{AppEnv: config.EnvTest, JWTSecret: testSecret}
+	cfg := config.Config{AppEnv: config.EnvTest, JWTSecret: testSecret, UploadDir: app.uploadDir}
 	app.router, err = NewRouter(cfg, slog.New(slog.DiscardHandler), db, client)
 	if err != nil {
 		t.Fatal(err)

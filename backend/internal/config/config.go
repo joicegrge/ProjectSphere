@@ -32,6 +32,7 @@ type Config struct {
 	LogLevel    slog.Level // debug, info, warn or error
 	DatabaseURL string     // PostgreSQL connection string
 	JWTSecret   string     // signs the login tokens
+	UploadDir   string     // folder for uploaded files
 
 	// TrustedProxies may report the visitor's real IP address.
 	TrustedProxies []string
@@ -51,6 +52,7 @@ func Load() (Config, error) {
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: os.Getenv("DATABASE_URL"),
 		JWTSecret:   os.Getenv("JWT_SECRET"),
+		UploadDir:   getEnv("UPLOAD_DIR", "uploads"),
 	}
 
 	if proxies := os.Getenv("TRUSTED_PROXIES"); proxies != "" {

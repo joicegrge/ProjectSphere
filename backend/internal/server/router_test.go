@@ -26,7 +26,7 @@ func (f fakeDB) PingContext(context.Context) error { return f.err }
 // newTestRouter builds the real router with a fake database and silent logs.
 func newTestRouter(t *testing.T, dbErr error) *gin.Engine {
 	t.Helper()
-	cfg := config.Config{AppEnv: config.EnvTest, JWTSecret: testSecret}
+	cfg := config.Config{AppEnv: config.EnvTest, JWTSecret: testSecret, UploadDir: t.TempDir()}
 	// These tests never reach the database, so they need no Ent client.
 	router, err := NewRouter(cfg, slog.New(slog.DiscardHandler), fakeDB{err: dbErr}, nil)
 	if err != nil {

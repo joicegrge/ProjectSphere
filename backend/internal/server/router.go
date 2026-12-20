@@ -19,6 +19,7 @@ import (
 	"projectsphere/backend/internal/repositories"
 	"projectsphere/backend/internal/security"
 	"projectsphere/backend/internal/services"
+	"projectsphere/backend/internal/storage"
 )
 
 // NewRouter connects every URL of the API to its handler.
@@ -68,8 +69,14 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	userService := services.NewUserService(store)
 	users := handlers.NewUserHandler(userService)
 	authorizer := services.NewAuthorizer(store)
-	projects := handlers.NewProjectHandler(services.NewProjectService(store, authorizer), userService)
-	tasks := handlers.NewTaskHandler(services.NewTaskService(store, authorizer))
+	files, err := storage.NewLocal(cfg.UploadDir)
+	if err != nil {
+		return nil, err
+	}
+	projects := handlers.NewProjectHandler(services.NewProjectService(store, authorizer, files), userService)
+	tasks := handlers.NewTaskHandler(services.NewTaskService(store, authorizer, files))
+	comments := handlers.NewCommentHandler(services.NewCommentService(store, authorizer))
+	attachments := handlers.NewAttachmentHandler(services.NewAttachmentService(store, authorizer, files, settingsService))
 	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
 	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
 
@@ -129,6 +136,16 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenantArea.PUT("/tasks/:id", tasks.Update)
 	tenantArea.PATCH("/tasks/:id/status", tasks.ChangeStatus)
 	tenantArea.DELETE("/tasks/:id", tasks.Delete)
+
+	// Comments and files on tasks. They can be seen by everybody who can see the task.
+	tenantArea.GET("/tasks/:id/comments", comments.List)
+	tenantArea.POST("/tasks/:id/comments", comments.Create)
+	tenantArea.PUT("/comments/:id", comments.Update)
+	tenantArea.DELETE("/comments/:id", comments.Delete)
+	tenantArea.GET("/tasks/:id/attachments", attachments.List)
+	tenantArea.POST("/tasks/:id/attachments", attachments.Upload)
+	tenantArea.GET("/attachments/:id/download", attachments.Download)
+	tenantArea.DELETE("/attachments/:id", attachments.Delete)
 
 	// Only the Organization Admin.
 	orgAdmin := tenantArea.Group("", middleware.RequireRole(domain.RoleOrgAdmin))

@@ -1,0 +1,51 @@
+.alerts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notice {
+  padding: var(--space-4);
+}
+
+// One alert is one big button, so it works with a keyboard and on a phone
+.alert-item {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-canvas);
+  }
+
+  &--unread {
+    background: var(--color-info-soft);
+  }
+}
+
+.alert-item__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.alert-item__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-navy);
+  flex: none;
+}
+
+.alert-item__message {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}

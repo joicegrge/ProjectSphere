@@ -66,8 +66,8 @@ only when the feature works and was tested.
 - [x] Secure upload and download
 
 ## Part 10: Notifications and audit logs
-- [ ] In-app task and project notifications
-- [ ] Audit log visible only to authorized users
+- [x] In-app task and project notifications
+- [x] Audit log visible only to authorized users
 
 ## Part 11: Tenant dashboard
 - [ ] Project and task counts and status summaries from the database

@@ -12,15 +12,6 @@ const profile: Route = {
   loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
 };
 
-/** A page that a later part builds. */
-const comingSoon = (path: string, heading: string, extra: Partial<Route> = {}): Route => ({
-  path,
-  title: `${heading} | ProjectSphere`,
-  data: { heading },
-  loadComponent: () => import('./features/coming-soon/coming-soon').then((m) => m.ComingSoon),
-  ...extra,
-});
-
 const orgAdminOnly = { canActivate: [allowRoles(['org_admin'])] };
 
 export const routes: Routes = [
@@ -120,7 +111,12 @@ export const routes: Routes = [
         title: 'Task | ProjectSphere',
         loadComponent: () => import('./features/tasks/task-detail').then((m) => m.TaskDetailPage),
       },
-      comingSoon('notifications', 'Notifications'),
+      {
+        path: 'notifications',
+        title: 'Notifications | ProjectSphere',
+        loadComponent: () =>
+          import('./features/notifications/notifications').then((m) => m.Notifications),
+      },
       {
         path: 'users',
         title: 'Users | ProjectSphere',
@@ -148,7 +144,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/support-access/tenant-support').then((m) => m.TenantSupport),
       },
-      comingSoon('audit-log', 'Audit log', { canActivate: [allowPermission('audit.view')] }),
+      {
+        path: 'audit-log',
+        title: 'Audit log | ProjectSphere',
+        canActivate: [allowPermission('audit.view')],
+        loadComponent: () => import('./features/audit-log/audit-log').then((m) => m.AuditLog),
+      },
       profile,
     ],
   },

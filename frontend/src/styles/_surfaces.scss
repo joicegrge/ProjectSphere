@@ -218,3 +218,9 @@
   font-size: 0.75rem;
   font-weight: 500;
 }
+
+// Two lines in one table cell, for example a title and a small detail below it
+.cell-stack {
+  display: grid;
+  gap: var(--space-1);
+}

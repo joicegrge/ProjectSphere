@@ -94,8 +94,8 @@ docs/                    requirements, setup, lessons, diagrams
 - Pages are lazy loaded in `app.routes.ts`.
 - Components never call `HttpClient` directly. They use a service.
 - Failed requests arrive as an `ApiError` from the interceptor. Show `error.message`.
-- Replace the `comingSoon(...)` route of a page when you build it. Delete the
-  `coming-soon` feature when no route uses it any more.
+- Alerts are sent with `notify(...)` inside the transaction of the action. Never tell people about
+  their own action.
 - Protect pages with `allowRoles(...)` or `allowPermission(...)`, with the same rule
   in `layout/navigation.ts`.
 - Use the `shared/` components: `DataTable` for lists, `FormField` and

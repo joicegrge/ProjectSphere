@@ -27,6 +27,12 @@
         >
           <app-icon [name]="item.icon" />
           {{ item.label }}
+          @if (item.path.endsWith('/notifications') && unread() > 0) {
+            <span class="menu__badge"
+              >{{ unread() > 99 ? '99+' : unread()
+              }}<span class="visually-hidden"> unread</span></span
+            >
+          }
         </a>
       }
     </nav>

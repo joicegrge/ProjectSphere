@@ -1,0 +1,74 @@
+<app-page-header heading="Notifications" text="What happened on your tasks and projects.">
+  <button
+    class="button button--secondary"
+    type="button"
+    [disabled]="busy() || unread() === 0"
+    (click)="markAll()"
+  >
+    Mark all as read
+  </button>
+</app-page-header>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <label class="check">
+      <input type="checkbox" (change)="onUnreadOnly($event)" />
+      Unread only
+      @if (unread() > 0) {
+        ({{ unread() }})
+      }
+    </label>
+  </div>
+
+  @if (list.error()) {
+    <div class="notice">
+      <p class="alert alert--error" role="alert">{{ list.error() }}</p>
+      <button class="button button--secondary" type="button" (click)="list.reload()">
+        Try again
+      </button>
+    </div>
+  } @else if (list.loading() && !list.page()) {
+    <div class="notice"><span class="skeleton" role="status" aria-label="Loading"></span></div>
+  } @else if (list.rows().length === 0) {
+    <app-empty-state
+      heading="Nothing here"
+      [text]="
+        list.query().unread
+          ? 'You have read everything.'
+          : 'You will see alerts when somebody gives you a task, comments, or adds you to a project.'
+      "
+    />
+  } @else {
+    <ul class="alerts">
+      @for (item of list.rows(); track item.id) {
+        <li>
+          <button
+            class="alert-item"
+            type="button"
+            [class.alert-item--unread]="!item.read"
+            (click)="open(item)"
+          >
+            <span class="alert-item__title">
+              @if (!item.read) {
+                <span class="alert-item__dot" aria-hidden="true"></span>
+                <span class="visually-hidden">Unread: </span>
+              }
+              {{ item.title }}
+            </span>
+            <span class="alert-item__message">{{ item.message }}</span>
+            <span class="muted">{{ item.createdAt | date: 'd MMM y, h:mm a' }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>

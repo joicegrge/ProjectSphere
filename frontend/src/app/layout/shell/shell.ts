@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -6,10 +6,14 @@ import { filter } from 'rxjs';
 import { homePath } from '../../core/guards/auth.guards';
 import { ROLE_LABELS } from '../../core/models/auth.models';
 import { AuthService } from '../../core/services/auth.service';
+import { NotificationService } from '../../core/services/notification.service';
 import { SessionService } from '../../core/services/session.service';
 import { BrandLogo } from '../../shared/brand-logo/brand-logo';
 import { Icon } from '../../shared/icon/icon';
 import { menuFor } from '../navigation';
+
+/** How often the number of unread alerts is asked again, in milliseconds. */
+const UNREAD_REFRESH_MS = 60_000;
 
 /**
  * The frame around every page after login: sidebar, header and the page itself.
@@ -26,7 +30,10 @@ export class Shell {
   private readonly auth = inject(AuthService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  private readonly notifications = inject(NotificationService);
   protected readonly user = inject(SessionService).user;
+  /** The number on the Notifications menu entry. */
+  protected readonly unread = this.notifications.unread;
   protected readonly signingOut = signal(false);
   /** Only for small screens, where the sidebar slides in over the page. */
   protected readonly menuOpen = signal(false);
@@ -61,7 +68,22 @@ export class Shell {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe(() => {
+        this.menuOpen.set(false);
+        this.refreshUnread(); // a page change is a good moment to look again
+      });
+
+    // New alerts also arrive while somebody stays on one page.
+    this.refreshUnread();
+    const timer = setInterval(() => this.refreshUnread(), UNREAD_REFRESH_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  /** Only members of an organization have alerts. The Super Admin has none. */
+  private refreshUnread(): void {
+    if (this.user()?.role !== 'super_admin') {
+      this.notifications.refreshUnread();
+    }
   }
 
   protected openMenu(): void {

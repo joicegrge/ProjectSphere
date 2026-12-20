@@ -1,0 +1,53 @@
+<app-page-header
+  heading="Audit log"
+  text="Who did what in your organization. Entries cannot be changed or deleted."
+/>
+
+<section class="card card--flush">
+  <div class="toolbar">
+    <label class="visually-hidden" for="audit-category">Filter by kind of activity</label>
+    <select class="field__input toolbar__select" id="audit-category" (change)="onCategory($event)">
+      <option value="">All activity</option>
+      <option value="sign_ins">Sign-ins</option>
+      <option value="users">Users</option>
+      <option value="projects">Projects</option>
+      <option value="tasks">Tasks</option>
+      <option value="comments">Comments</option>
+      <option value="files">Files</option>
+      <option value="settings">Organization</option>
+      <option value="permissions">Permissions</option>
+    </select>
+  </div>
+
+  <app-data-table
+    caption="Audit log"
+    emptyHeading="No activity yet"
+    emptyText="Actions in your organization will appear here."
+    [columns]="columns"
+    [rows]="list.rows()"
+    [loading]="list.loading()"
+    [error]="list.error()"
+    (retry)="list.reload()"
+  >
+    <ng-template appCell="createdAt" let-row>{{
+      row.createdAt | date: 'd MMM y, h:mm a'
+    }}</ng-template>
+    <ng-template appCell="action" let-row>
+      <span class="cell-stack">
+        <span>{{ label(row.action) }}</span>
+        @if (detail(row)) {
+          <span class="muted">{{ detail(row) }}</span>
+        }
+      </span>
+    </ng-template>
+  </app-data-table>
+
+  @if (list.page(); as page) {
+    <app-pagination
+      [page]="page.page"
+      [pageSize]="page.pageSize"
+      [total]="page.total"
+      (pageChange)="list.goTo($event)"
+    />
+  }
+</section>

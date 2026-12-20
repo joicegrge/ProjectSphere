@@ -10,11 +10,17 @@ import { ApiError, Page } from './models/api.models';
  *
  * Call it in the field initializer of a component, because it needs the component's
  * lifetime to stop listening when the page is closed.
+ *
+ * It loads the first page at once. A component whose query depends on its inputs, which
+ * are not known yet in the constructor, passes `autoLoad: false` and starts the list with
+ * `filter(...)` in ngOnInit.
  */
 export function listLoader<T, Q extends { page: number }>(
   fetch: (query: Q) => Observable<Page<T>>,
   initial: Q,
+  options: { autoLoad?: boolean } = {},
 ) {
+  const autoLoad = options.autoLoad ?? true;
   const query = signal(initial);
   const page = signal<Page<T> | null>(null);
   const loading = signal(true);
@@ -44,7 +50,9 @@ export function listLoader<T, Q extends { page: number }>(
       page.set(result);
       loading.set(false);
     });
-  requests.next(initial);
+  if (autoLoad) {
+    requests.next(initial);
+  }
 
   const run = (next: Q) => {
     query.set(next);

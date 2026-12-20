@@ -1,0 +1,177 @@
+<div class="toolbar">
+  <div class="toolbar__search">
+    <label class="visually-hidden" for="task-search">Search tasks</label>
+    <input
+      class="field__input"
+      id="task-search"
+      type="search"
+      placeholder="Search by title or description"
+      (input)="onSearch($event)"
+    />
+  </div>
+  <label class="visually-hidden" for="task-status-filter">Filter by status</label>
+  <select
+    class="field__input toolbar__select"
+    id="task-status-filter"
+    (change)="onFilter('status', $event)"
+  >
+    <option value="">All statuses</option>
+    @for (option of statuses; track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+  <label class="visually-hidden" for="task-priority-filter">Filter by priority</label>
+  <select
+    class="field__input toolbar__select"
+    id="task-priority-filter"
+    (change)="onFilter('priority', $event)"
+  >
+    <option value="">All priorities</option>
+    @for (option of priorities; track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+  @if (!projectId() && !mine()) {
+    <label class="visually-hidden" for="task-project-filter">Filter by project</label>
+    <select
+      class="field__input toolbar__select"
+      id="task-project-filter"
+      (change)="onFilter('projectId', $event)"
+    >
+      <option value="">All projects</option>
+      @for (project of projectOptions(); track project.id) {
+        <option [value]="project.id">{{ project.name }}</option>
+      }
+    </select>
+  }
+  <label class="check">
+    <input type="checkbox" (change)="onOverdue($event)" />
+    Overdue only
+  </label>
+  @if (canCreate()) {
+    <button class="button button--primary toolbar__actions" type="button" (click)="add()">
+      New task
+    </button>
+  }
+</div>
+
+<app-data-table
+  caption="Tasks"
+  emptyHeading="No tasks found"
+  [emptyText]="
+    list.query().search ||
+    list.query().status ||
+    list.query().priority ||
+    list.query().overdue ||
+    (!projectId() && list.query().projectId)
+      ? 'Try a different search or filter.'
+      : mine()
+        ? 'Nothing is assigned to you right now.'
+        : 'Tasks will appear here when they are created.'
+  "
+  [columns]="columns()"
+  [rows]="list.rows()"
+  [loading]="list.loading()"
+  [error]="list.error()"
+  [sort]="sort()"
+  (sortChange)="onSort($event)"
+  (retry)="list.reload()"
+>
+  <!-- One wrapper per cell: on phones, every direct child becomes a grid item -->
+  <ng-template appCell="title" let-row>
+    <a class="link-strong" [routerLink]="['/workspace/tasks', row.id]">{{ row.title }}</a>
+  </ng-template>
+  <ng-template appCell="status" let-row>
+    @if (row.access.changeStatus) {
+      <select
+        class="field__input field__input--inline"
+        [attr.aria-label]="'Status of ' + row.title"
+        (change)="changeStatus(row, $event)"
+      >
+        @for (option of statuses; track option.value) {
+          <option [value]="option.value" [selected]="option.value === row.status">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    } @else {
+      <app-status-badge [value]="row.status" />
+    }
+  </ng-template>
+  <ng-template appCell="priority" let-row><app-status-badge [value]="row.priority" /></ng-template>
+  <ng-template appCell="assignee" let-row>
+    @if (row.assignee) {
+      {{ row.assignee.fullName }}
+    } @else {
+      <span class="muted">Nobody</span>
+    }
+  </ng-template>
+  <ng-template appCell="dueDate" let-row>
+    @if (row.dueDate) {
+      <div>
+        {{ row.dueDate | date: 'd MMM y' }}
+        @if (row.overdue) {
+          <br /><span class="overdue">Overdue</span>
+        }
+      </div>
+    } @else {
+      <span class="muted">No due date</span>
+    }
+  </ng-template>
+  <ng-template appCell="actions" let-row>
+    <div class="row-actions">
+      @if (row.access.edit) {
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          [attr.aria-label]="'Edit ' + row.title"
+          (click)="edit(row)"
+        >
+          Edit
+        </button>
+      }
+      @if (row.access.delete) {
+        <button
+          class="button button--secondary button--small"
+          type="button"
+          [attr.aria-label]="'Delete ' + row.title"
+          (click)="deleting.set(row)"
+        >
+          Delete
+        </button>
+      }
+    </div>
+  </ng-template>
+</app-data-table>
+
+@if (list.page(); as page) {
+  <app-pagination
+    [page]="page.page"
+    [pageSize]="page.pageSize"
+    [total]="page.total"
+    (pageChange)="list.goTo($event)"
+  />
+}
+
+<app-task-form-dialog
+  [open]="formOpen()"
+  [task]="editing()"
+  [projectId]="projectId()"
+  (closed)="formOpen.set(false)"
+  (saved)="onSaved()"
+/>
+
+<app-confirm-dialog
+  heading="Delete task?"
+  [message]="
+    '“' +
+    (deleting()?.title ?? '') +
+    '” will be deleted with its comments and files. This cannot be undone.'
+  "
+  confirmLabel="Delete task"
+  [danger]="true"
+  [open]="deleting() !== null"
+  [busy]="deleteBusy()"
+  (confirmed)="deleteTask()"
+  (cancelled)="deleting.set(null)"
+/>

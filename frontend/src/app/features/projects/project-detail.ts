@@ -12,12 +12,21 @@ import { ConfirmDialog } from '../../shared/dialog/confirm-dialog';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { StatusBadge } from '../../shared/status-badge/status-badge';
 import { ToastService } from '../../shared/toast/toast.service';
+import { TaskList } from '../tasks/task-list';
 import { ProjectFormDialog } from './project-form-dialog';
 
 /** One project: its details, its members and, from the next part on, its tasks. */
 @Component({
   selector: 'app-project-detail',
-  imports: [DatePipe, RouterLink, PageHeader, StatusBadge, ConfirmDialog, ProjectFormDialog],
+  imports: [
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    StatusBadge,
+    ConfirmDialog,
+    ProjectFormDialog,
+    TaskList,
+  ],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.scss',
 })
@@ -85,6 +94,14 @@ export class ProjectDetailPage implements OnInit {
         const taken = new Set([project.manager.id, ...project.members.map((member) => member.id)]);
         this.candidates.set(everybody.filter((person) => !taken.has(person.id)));
       },
+      error: (error: ApiError) => this.toast.error(error.message),
+    });
+  }
+
+  /** Reloads the project quietly, so that the progress follows the tasks. */
+  protected refreshNumbers(): void {
+    this.projects.get(this.id()).subscribe({
+      next: (project) => this.project.set(project),
       error: (error: ApiError) => this.toast.error(error.message),
     });
   }

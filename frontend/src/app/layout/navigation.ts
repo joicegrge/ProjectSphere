@@ -25,6 +25,7 @@ const PLATFORM_MENU: NavItem[] = [
 const WORKSPACE_MENU: NavItem[] = [
   { label: 'Dashboard', path: '/workspace/dashboard', icon: 'dashboard' },
   { label: 'Projects', path: '/workspace/projects', icon: 'folder' },
+  { label: 'My tasks', path: '/workspace/my-tasks', icon: 'check' },
   { label: 'Tasks', path: '/workspace/tasks', icon: 'tasks' },
   { label: 'Notifications', path: '/workspace/notifications', icon: 'bell' },
   { label: 'Users', path: '/workspace/users', icon: 'users', roles: ['org_admin'] },

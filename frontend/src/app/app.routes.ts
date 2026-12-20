@@ -103,7 +103,23 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/projects/project-detail').then((m) => m.ProjectDetailPage),
       },
-      comingSoon('tasks', 'Tasks'),
+      {
+        path: 'tasks',
+        title: 'Tasks | ProjectSphere',
+        data: { mine: false },
+        loadComponent: () => import('./features/tasks/tasks-page').then((m) => m.TasksPage),
+      },
+      {
+        path: 'my-tasks',
+        title: 'My tasks | ProjectSphere',
+        data: { mine: true },
+        loadComponent: () => import('./features/tasks/tasks-page').then((m) => m.TasksPage),
+      },
+      {
+        path: 'tasks/:id',
+        title: 'Task | ProjectSphere',
+        loadComponent: () => import('./features/tasks/task-detail').then((m) => m.TaskDetailPage),
+      },
       comingSoon('notifications', 'Notifications'),
       {
         path: 'users',

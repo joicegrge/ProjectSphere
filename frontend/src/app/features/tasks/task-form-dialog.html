@@ -1,0 +1,117 @@
+<app-dialog
+  [heading]="isEdit() ? 'Edit task' : 'New task'"
+  [open]="open()"
+  [busy]="saving()"
+  (closed)="closed.emit()"
+>
+  <form novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (errorMessage()) {
+      <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="form-grid">
+      @if (chooseProject()) {
+        <div class="form-grid__wide">
+          <app-form-field label="Project" for="task-project" [error]="error('projectId')">
+            <select
+              class="field__input"
+              id="task-project"
+              formControlName="projectId"
+              [attr.aria-invalid]="!!error('projectId')"
+              [attr.aria-describedby]="error('projectId') ? 'task-project-error' : null"
+            >
+              <option value="">Choose a project…</option>
+              @for (project of projectOptions(); track project.id) {
+                <option [value]="project.id">{{ project.name }}</option>
+              }
+            </select>
+          </app-form-field>
+        </div>
+      }
+
+      <div class="form-grid__wide">
+        <app-form-field label="Title" for="task-title" [error]="error('title')">
+          <input
+            class="field__input"
+            id="task-title"
+            formControlName="title"
+            [attr.aria-invalid]="!!error('title')"
+            [attr.aria-describedby]="error('title') ? 'task-title-error' : null"
+          />
+        </app-form-field>
+      </div>
+
+      <div class="form-grid__wide">
+        <app-form-field
+          label="Description"
+          for="task-description"
+          [optional]="true"
+          [error]="error('description')"
+        >
+          <textarea
+            class="field__input field__input--area"
+            id="task-description"
+            rows="3"
+            formControlName="description"
+          ></textarea>
+        </app-form-field>
+      </div>
+
+      <app-form-field label="Status" for="task-status">
+        <select class="field__input" id="task-status" formControlName="status">
+          @for (option of statuses; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Priority" for="task-priority">
+        <select class="field__input" id="task-priority" formControlName="priority">
+          @for (option of priorities; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field
+        label="Assigned to"
+        for="task-assignee"
+        [optional]="true"
+        hint="The manager or a member of the project."
+        [error]="error('assigneeId')"
+      >
+        <select class="field__input" id="task-assignee" formControlName="assigneeId">
+          <option value="">Nobody</option>
+          @for (person of assignees(); track person.id) {
+            <option [value]="person.id">{{ person.fullName }}</option>
+          }
+        </select>
+      </app-form-field>
+
+      <app-form-field label="Due date" for="task-due" [optional]="true" [error]="error('dueDate')">
+        <input
+          class="field__input"
+          id="task-due"
+          type="date"
+          formControlName="dueDate"
+          [attr.aria-invalid]="!!error('dueDate')"
+          [attr.aria-describedby]="error('dueDate') ? 'task-due-error' : null"
+        />
+      </app-form-field>
+    </div>
+
+    <div class="form-actions">
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="saving()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      <button class="button button--primary" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create task' }}
+      </button>
+    </div>
+  </form>
+</app-dialog>

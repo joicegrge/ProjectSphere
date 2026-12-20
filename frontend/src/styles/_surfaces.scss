@@ -206,3 +206,15 @@
     grid-column: 1 / -1;
   }
 }
+
+// Buttons at the end of a toolbar
+.toolbar__actions {
+  margin-left: auto;
+}
+
+// The word that marks a late task
+.overdue {
+  color: var(--color-danger-text);
+  font-size: 0.75rem;
+  font-weight: 500;
+}

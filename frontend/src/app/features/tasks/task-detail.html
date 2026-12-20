@@ -1,0 +1,116 @@
+<p><a class="back-link" routerLink="/workspace/tasks">← Back to tasks</a></p>
+
+@if (errorMessage()) {
+  <app-page-header heading="Task" />
+  <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+  <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+} @else if (task(); as task) {
+  <app-page-header [heading]="task.title">
+    @if (task.access.edit) {
+      <button class="button button--secondary" type="button" (click)="formOpen.set(true)">
+        Edit
+      </button>
+    }
+    @if (task.access.delete) {
+      <button class="button button--danger" type="button" (click)="deleteOpen.set(true)">
+        Delete
+      </button>
+    }
+  </app-page-header>
+
+  <div class="badges">
+    <app-status-badge [value]="task.status" />
+    <app-status-badge [value]="task.priority" />
+    @if (task.overdue) {
+      <span class="overdue">Overdue</span>
+    }
+  </div>
+
+  <div class="task-grid">
+    <section class="card">
+      <h2 class="card__heading">Details</h2>
+      <dl class="details">
+        <dt>Project</dt>
+        <dd>
+          <a class="link-strong" [routerLink]="['/workspace/projects', task.project.id]">{{
+            task.project.name
+          }}</a>
+        </dd>
+        <dt>Status</dt>
+        <dd>
+          @if (task.access.changeStatus) {
+            <label class="visually-hidden" for="task-status-select">Status</label>
+            <select
+              class="field__input field__input--inline"
+              id="task-status-select"
+              (change)="changeStatus($event)"
+            >
+              @for (option of statuses; track option.value) {
+                <option [value]="option.value" [selected]="option.value === task.status">
+                  {{ option.label }}
+                </option>
+              }
+            </select>
+          } @else {
+            <app-status-badge [value]="task.status" />
+          }
+        </dd>
+        <dt>Assigned to</dt>
+        <dd>
+          @if (task.assignee; as assignee) {
+            {{ assignee.fullName }}
+            <span class="muted">· {{ roleLabels[assignee.role] }}</span>
+          } @else {
+            <span class="muted">Nobody</span>
+          }
+        </dd>
+        <dt>Due date</dt>
+        <dd>{{ task.dueDate ? (task.dueDate | date: 'd MMM y') : 'Not set' }}</dd>
+        <dt>Created by</dt>
+        <dd>{{ task.createdBy.fullName }}</dd>
+        <dt>Created</dt>
+        <dd>{{ task.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+        @if (task.completedAt) {
+          <dt>Completed</dt>
+          <dd>{{ task.completedAt | date: 'd MMM y, h:mm a' }}</dd>
+        }
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2 class="card__heading">Description</h2>
+      @if (task.description) {
+        <p class="description">{{ task.description }}</p>
+      } @else {
+        <p class="muted">There is no description.</p>
+      }
+    </section>
+  </div>
+
+  <app-task-form-dialog
+    [open]="formOpen()"
+    [task]="task"
+    (closed)="formOpen.set(false)"
+    (saved)="onEdited($event)"
+  />
+
+  <app-confirm-dialog
+    heading="Delete task?"
+    [message]="
+      '“' + task.title + '” will be deleted with its comments and files. This cannot be undone.'
+    "
+    confirmLabel="Delete task"
+    [danger]="true"
+    [open]="deleteOpen()"
+    [busy]="deleting()"
+    (confirmed)="deleteTask()"
+    (cancelled)="deleteOpen.set(false)"
+  />
+} @else {
+  <app-page-header heading="Task" />
+  <div class="card">
+    @if (loading()) {
+      <span class="skeleton" role="status" aria-label="Loading the task"></span>
+    }
+  </div>
+}

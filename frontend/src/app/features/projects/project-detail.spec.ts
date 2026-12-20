@@ -67,6 +67,12 @@ describe('ProjectDetailPage', () => {
       http.expectOne('/api/v1/people').flush([rahul, priya, arjun]);
     }
     fixture.detectChanges();
+
+    // The tasks of the project are a list of their own, with a request of their own.
+    http
+      .expectOne((r) => r.url === '/api/v1/tasks')
+      .flush({ items: [], total: 0, page: 1, pageSize: 10 });
+    fixture.detectChanges();
   };
 
   beforeEach(() => {
@@ -79,7 +85,11 @@ describe('ProjectDetailPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(SessionService).start('token', { id: 'me', role: 'org_admin' } as User, false);
+    TestBed.inject(SessionService).start(
+      'token',
+      { id: 'me', role: 'org_admin', permissions: ['task.create'] } as User,
+      false,
+    );
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   });
 
@@ -97,7 +107,11 @@ describe('ProjectDetailPage', () => {
   it('offers no actions to somebody who may not change the project', () => {
     open(detail({ access: { edit: false, delete: false, manageMembers: false } }));
 
-    expect(buttons()).toEqual([]);
+    // "New task" depends on a different permission, so it is not part of this check.
+    const projectActions = buttons().filter((text) =>
+      ['Edit', 'Delete', 'Add member', 'Remove'].includes(text ?? ''),
+    );
+    expect(projectActions).toEqual([]);
     expect(element.querySelector('#member-picker')).toBeNull();
     http.expectNone('/api/v1/people'); // nothing to choose from
   });

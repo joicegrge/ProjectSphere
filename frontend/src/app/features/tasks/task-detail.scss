@@ -1,0 +1,25 @@
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-3)) 0 var(--space-5);
+}
+
+// Details and description next to each other, one above the other on small screens
+.task-grid {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 960px) {
+    grid-template-columns: 2fr 3fr;
+    align-items: start;
+  }
+}
+
+.description {
+  margin: 0;
+  font-size: 0.875rem;
+  white-space: pre-line; // keeps the line breaks that the author typed
+  overflow-wrap: anywhere;
+}

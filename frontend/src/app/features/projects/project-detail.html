@@ -129,15 +129,9 @@
     </section>
   </div>
 
-  <section class="card">
-    <h2 class="card__heading">Tasks</h2>
-    <p class="muted">
-      {{
-        project.taskCount === 0
-          ? 'The tasks of this project will appear here.'
-          : project.taskCount + ' tasks. The task list will appear here.'
-      }}
-    </p>
+  <section class="card card--flush">
+    <h2 class="card__heading card__heading--padded">Tasks</h2>
+    <app-task-list [projectId]="project.id" (changed)="refreshNumbers()" />
   </section>
 
   <app-project-form-dialog

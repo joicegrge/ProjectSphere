@@ -83,8 +83,15 @@ func (s *CommentService) Create(ctx context.Context, actor Actor, tenantID, task
 			return err
 		}
 		// The history says that a comment was written, but not what it says.
-		return tx.Audit.Record(ctx, commentEntry(actor, tenantID, created.ID, "comment.created",
-			map[string]any{"task": found.Title}))
+		if err := tx.Audit.Record(ctx, commentEntry(actor, tenantID, created.ID, "comment.created",
+			map[string]any{"task": found.Title})); err != nil {
+			return err
+		}
+		// The assignee and the creator of the task follow the discussion.
+		return notify(ctx, tx, tenantID, actor.UserID, Alert{
+			Type: "comment.added", Title: "New comment on a task", Message: found.Title,
+			EntityType: "task", EntityID: taskID,
+		}, found.AssigneeID, &found.CreatedByID)
 	})
 	if err != nil {
 		return CommentView{}, fmt.Errorf("create comment: %w", err)

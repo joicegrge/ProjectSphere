@@ -205,6 +205,42 @@ definitions:
       uploadedBy:
         $ref: '#/definitions/dto.PersonResponse'
     type: object
+  dto.AuditEntryResponse:
+    properties:
+      action:
+        example: task.created
+        type: string
+      actor:
+        description: a name, or "Not signed in"
+        type: string
+      createdAt:
+        type: string
+      details:
+        additionalProperties: {}
+        type: object
+      entityId:
+        type: string
+      entityType:
+        type: string
+      id:
+        type: string
+      ipAddress:
+        type: string
+    type: object
+  dto.AuditPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.AuditEntryResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+    type: object
   dto.ChangePasswordRequest:
     properties:
       currentPassword:
@@ -376,6 +412,43 @@ definitions:
         type: string
       user:
         $ref: '#/definitions/dto.UserResponse'
+    type: object
+  dto.NotificationListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.NotificationResponse'
+        type: array
+      page:
+        type: integer
+      pageSize:
+        type: integer
+      total:
+        description: number of all matches, on all pages
+        type: integer
+      unread:
+        type: integer
+    type: object
+  dto.NotificationResponse:
+    properties:
+      createdAt:
+        type: string
+      entityId:
+        type: string
+      entityType:
+        example: task
+        type: string
+      id:
+        type: string
+      message:
+        type: string
+      read:
+        type: boolean
+      title:
+        type: string
+      type:
+        example: task.assigned
+        type: string
     type: object
   dto.OrganizationResponse:
     properties:
@@ -823,6 +896,11 @@ definitions:
       total:
         type: integer
     type: object
+  dto.UnreadCountResponse:
+    properties:
+      unread:
+        type: integer
+    type: object
   dto.UpdateOrganizationRequest:
     properties:
       address:
@@ -1015,6 +1093,51 @@ paths:
       summary: Download a file
       tags:
       - Files
+  /audit-logs:
+    get:
+      description: Needs the permission audit.view.
+      parameters:
+      - in: query
+        name: actorId
+        type: string
+      - enum:
+        - sign_ins
+        - users
+        - projects
+        - tasks
+        - comments
+        - files
+        - settings
+        - permissions
+        in: query
+        name: category
+        type: string
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AuditPage'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Audit log of the organization
+      tags:
+      - Audit log
   /auth/change-password:
     post:
       consumes:
@@ -1224,6 +1347,78 @@ paths:
       summary: Can the server reach the database?
       tags:
       - Health
+  /notifications:
+    get:
+      parameters:
+      - in: query
+        maximum: 100000
+        minimum: 1
+        name: page
+        type: integer
+      - in: query
+        maximum: 100
+        minimum: 1
+        name: pageSize
+        type: integer
+      - in: query
+        name: unread
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.NotificationListResponse'
+      security:
+      - BearerAuth: []
+      summary: My notifications
+      tags:
+      - Notifications
+  /notifications/{id}/read:
+    post:
+      parameters:
+      - description: Notification ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark a notification as read
+      tags:
+      - Notifications
+  /notifications/read-all:
+    post:
+      responses:
+        "204":
+          description: No Content
+      security:
+      - BearerAuth: []
+      summary: Mark all notifications as read
+      tags:
+      - Notifications
+  /notifications/unread-count:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.UnreadCountResponse'
+      security:
+      - BearerAuth: []
+      summary: Number of unread notifications
+      tags:
+      - Notifications
   /organization:
     get:
       produces:

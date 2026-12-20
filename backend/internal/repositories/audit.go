@@ -59,3 +59,30 @@ func (r *AuditRepository) PlatformActivity(ctx context.Context, prefixes []strin
 		All(ctx)
 	return entries, total, err
 }
+
+// AuditFilter narrows the history of one organization.
+type AuditFilter struct {
+	Prefix  string     // only actions that start with this, such as "task."
+	ActorID *uuid.UUID // only the actions of this person
+}
+
+// ForTenant returns one page of an organization's history, newest first. Entries of
+// the platform (no organization) and of other organizations are never part of it.
+func (r *AuditRepository) ForOrganization(ctx context.Context, tenantID uuid.UUID, filter AuditFilter, paging Paging) ([]*ent.AuditLog, int, error) {
+	query := r.client.AuditLog.Query().Where(auditlog.TenantID(tenantID))
+	if filter.Prefix != "" {
+		query = query.Where(auditlog.ActionHasPrefix(filter.Prefix))
+	}
+	if filter.ActorID != nil {
+		query = query.Where(auditlog.ActorID(*filter.ActorID))
+	}
+	total, err := query.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	entries, err := query.WithActor().
+		Order(ent.Desc(auditlog.FieldCreatedAt), ent.Desc(auditlog.FieldID)).
+		Offset(paging.offset()).Limit(paging.PageSize).
+		All(ctx)
+	return entries, total, err
+}

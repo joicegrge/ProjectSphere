@@ -13,32 +13,34 @@ import (
 type Store struct {
 	client *ent.Client
 
-	Users       *UserRepository
-	Tenants     *TenantRepository
-	Permissions *PermissionRepository
-	Audit       *AuditRepository
-	Settings    *SettingRepository
-	Support     *SupportRepository
-	Projects    *ProjectRepository
-	Tasks       *TaskRepository
-	Comments    *CommentRepository
-	Attachments *AttachmentRepository
+	Users         *UserRepository
+	Tenants       *TenantRepository
+	Permissions   *PermissionRepository
+	Audit         *AuditRepository
+	Settings      *SettingRepository
+	Support       *SupportRepository
+	Projects      *ProjectRepository
+	Tasks         *TaskRepository
+	Comments      *CommentRepository
+	Attachments   *AttachmentRepository
+	Notifications *NotificationRepository
 }
 
 // NewStore creates all repositories on one database client.
 func NewStore(client *ent.Client) *Store {
 	return &Store{
-		client:      client,
-		Users:       &UserRepository{client: client},
-		Tenants:     &TenantRepository{client: client},
-		Permissions: &PermissionRepository{client: client},
-		Audit:       &AuditRepository{client: client},
-		Settings:    &SettingRepository{client: client},
-		Support:     &SupportRepository{client: client},
-		Projects:    &ProjectRepository{client: client},
-		Tasks:       &TaskRepository{client: client},
-		Comments:    &CommentRepository{client: client},
-		Attachments: &AttachmentRepository{client: client},
+		client:        client,
+		Users:         &UserRepository{client: client},
+		Tenants:       &TenantRepository{client: client},
+		Permissions:   &PermissionRepository{client: client},
+		Audit:         &AuditRepository{client: client},
+		Settings:      &SettingRepository{client: client},
+		Support:       &SupportRepository{client: client},
+		Projects:      &ProjectRepository{client: client},
+		Tasks:         &TaskRepository{client: client},
+		Comments:      &CommentRepository{client: client},
+		Attachments:   &AttachmentRepository{client: client},
+		Notifications: &NotificationRepository{client: client},
 	}
 }
 

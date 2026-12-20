@@ -117,8 +117,11 @@ func (s *TaskService) Create(ctx context.Context, actor Actor, tenantID uuid.UUI
 		if created, err = tx.Tasks.Create(ctx, tenantID, project.ID, actor.UserID, data); err != nil {
 			return err
 		}
-		return tx.Audit.Record(ctx, taskEntry(actor, tenantID, created.ID, "task.created",
-			map[string]any{"project": project.Name}))
+		if err := tx.Audit.Record(ctx, taskEntry(actor, tenantID, created.ID, "task.created",
+			map[string]any{"project": project.Name})); err != nil {
+			return err
+		}
+		return notify(ctx, tx, tenantID, actor.UserID, taskAssigned(created.ID, data.Title), data.AssigneeID)
 	})
 	if err != nil {
 		return TaskView{}, fmt.Errorf("create task: %w", err)
@@ -149,7 +152,14 @@ func (s *TaskService) Update(ctx context.Context, actor Actor, tenantID, id uuid
 		if _, err := tx.Tasks.Update(ctx, tenantID, id, data); err != nil {
 			return err
 		}
-		return tx.Audit.Record(ctx, taskEntry(actor, tenantID, id, "task.updated", changes(existing, data)))
+		if err := tx.Audit.Record(ctx, taskEntry(actor, tenantID, id, "task.updated", changes(existing, data))); err != nil {
+			return err
+		}
+		// Only a new assignee is told. Somebody who already had the task is not.
+		if sameUser(existing.AssigneeID, data.AssigneeID) {
+			return nil
+		}
+		return notify(ctx, tx, tenantID, actor.UserID, taskAssigned(id, data.Title), data.AssigneeID)
 	})
 	if err != nil {
 		return TaskView{}, fmt.Errorf("update task: %w", err)
@@ -177,8 +187,16 @@ func (s *TaskService) ChangeStatus(ctx context.Context, actor Actor, tenantID, i
 		if existing.Status == status {
 			return nil // nothing changed, so there is nothing to record
 		}
-		return tx.Audit.Record(ctx, taskEntry(actor, tenantID, id, "task.status_changed",
-			map[string]any{"status": map[string]string{"from": string(existing.Status), "to": string(status)}}))
+		if err := tx.Audit.Record(ctx, taskEntry(actor, tenantID, id, "task.status_changed",
+			map[string]any{"status": map[string]string{"from": string(existing.Status), "to": string(status)}})); err != nil {
+			return err
+		}
+		// The person who created the task, and its assignee, want to know how it goes.
+		return notify(ctx, tx, tenantID, actor.UserID, Alert{
+			Type: "task.status_changed", Title: "Task status changed",
+			Message:    fmt.Sprintf("“%s” is now %s.", existing.Title, strings.ReplaceAll(string(status), "_", " ")),
+			EntityType: "task", EntityID: id,
+		}, &existing.CreatedByID, existing.AssigneeID)
 	})
 	if err != nil {
 		return TaskView{}, fmt.Errorf("change task status: %w", err)
@@ -361,4 +379,17 @@ func taskEntry(actor Actor, tenantID, taskID uuid.UUID, action string, details m
 		TenantID: &tenantID, ActorID: &actor.UserID, Action: action,
 		EntityType: "task", EntityID: &taskID, Details: details, IPAddress: actor.IPAddress,
 	}
+}
+
+// taskAssigned is the alert for a person who got a task.
+func taskAssigned(id uuid.UUID, title string) Alert {
+	return Alert{Type: "task.assigned", Title: "A task was assigned to you", Message: title, EntityType: "task", EntityID: id}
+}
+
+// sameUser compares two optional people.
+func sameUser(a, b *uuid.UUID) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
 }

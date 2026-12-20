@@ -76,6 +76,8 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	projects := handlers.NewProjectHandler(services.NewProjectService(store, authorizer, files), userService)
 	tasks := handlers.NewTaskHandler(services.NewTaskService(store, authorizer, files))
 	comments := handlers.NewCommentHandler(services.NewCommentService(store, authorizer))
+	notifications := handlers.NewNotificationHandler(services.NewNotificationService(store))
+	audit := handlers.NewAuditHandler(services.NewAuditService(store, authorizer))
 	attachments := handlers.NewAttachmentHandler(services.NewAttachmentService(store, authorizer, files, settingsService))
 	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
 	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
@@ -136,6 +138,13 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenantArea.PUT("/tasks/:id", tasks.Update)
 	tenantArea.PATCH("/tasks/:id/status", tasks.ChangeStatus)
 	tenantArea.DELETE("/tasks/:id", tasks.Delete)
+
+	// Alerts of the logged-in user, and the history of the organization.
+	tenantArea.GET("/notifications", notifications.List)
+	tenantArea.GET("/notifications/unread-count", notifications.UnreadCount)
+	tenantArea.POST("/notifications/read-all", notifications.MarkAllRead)
+	tenantArea.POST("/notifications/:id/read", notifications.MarkRead)
+	tenantArea.GET("/audit-logs", audit.List)
 
 	// Comments and files on tasks. They can be seen by everybody who can see the task.
 	tenantArea.GET("/tasks/:id/comments", comments.List)

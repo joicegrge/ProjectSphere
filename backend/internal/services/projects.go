@@ -263,8 +263,14 @@ func (s *ProjectService) AddMember(ctx context.Context, actor Actor, tenantID, p
 		if err := tx.Projects.AddMember(ctx, tenantID, projectID, userID); err != nil {
 			return err
 		}
-		return tx.Audit.Record(ctx, projectEntry(actor, tenantID, projectID, "project.member_added",
-			map[string]any{"userId": userID.String()}))
+		if err := tx.Audit.Record(ctx, projectEntry(actor, tenantID, projectID, "project.member_added",
+			map[string]any{"userId": userID.String()})); err != nil {
+			return err
+		}
+		return notify(ctx, tx, tenantID, actor.UserID, Alert{
+			Type: "project.member_added", Title: "You were added to a project", Message: project.Name,
+			EntityType: "project", EntityID: projectID,
+		}, &userID)
 	})
 	if ent.IsConstraintError(err) { // two requests at the same moment
 		return apperror.Conflict("This person is already a member.", nil)

@@ -361,6 +361,38 @@ definitions:
     - password
     - role
     type: object
+  dto.DashboardResponse:
+    properties:
+      activeProjects:
+        description: Active projects with their progress, the ones ending first.
+        items:
+          $ref: '#/definitions/dto.ProjectResponse'
+        type: array
+      myTasksByStatus:
+        additionalProperties:
+          type: integer
+        type: object
+      overdueTasks:
+        items:
+          $ref: '#/definitions/dto.TaskResponse'
+        type: array
+      overdueTotal:
+        type: integer
+      projectsByStatus:
+        additionalProperties:
+          type: integer
+        description: Counts by status. A status without items is present with 0.
+        type: object
+      recentActivity:
+        description: Left out (null) for people who may not read the audit log.
+        items:
+          $ref: '#/definitions/dto.AuditEntryResponse'
+        type: array
+      tasksByStatus:
+        additionalProperties:
+          type: integer
+        type: object
+    type: object
   dto.ErrorBody:
     properties:
       code:
@@ -1319,6 +1351,22 @@ paths:
       summary: Edit a comment
       tags:
       - Comments
+  /dashboard:
+    get:
+      description: Counts, overdue tasks, project progress and recent activity, limited
+        to what the user may see.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.DashboardResponse'
+      security:
+      - BearerAuth: []
+      summary: Dashboard
+      tags:
+      - Dashboard
   /health:
     get:
       produces:

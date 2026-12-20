@@ -100,3 +100,13 @@ func toStrings[T ~string](values ...T) []string {
 	}
 	return out
 }
+
+// ProjectStatuses lists every project status, in the order of a project's life.
+func ProjectStatuses() []ProjectStatus {
+	return []ProjectStatus{ProjectPlanning, ProjectActive, ProjectOnHold, ProjectCompleted, ProjectCancelled}
+}
+
+// TaskStatuses lists every task status, in the order of the work.
+func TaskStatuses() []TaskStatus {
+	return []TaskStatus{TaskTodo, TaskInProgress, TaskInReview, TaskDone}
+}

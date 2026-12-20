@@ -202,3 +202,24 @@ func (r *TaskRepository) UnassignInProject(ctx context.Context, tenantID, projec
 		ClearAssigneeID().
 		Exec(ctx)
 }
+
+// StatusCounts returns how many tasks of the scope are in each status. With an
+// assignee, only that person's tasks are counted. One grouped query, whatever the size.
+func (r *TaskRepository) StatusCounts(ctx context.Context, scope ProjectScope, assigneeID *uuid.UUID) (map[domain.TaskStatus]int, error) {
+	query := r.client.Task.Query().Where(task.TenantID(scope.TenantID), task.HasProjectWith(scope.predicate()))
+	if assigneeID != nil {
+		query = query.Where(task.AssigneeID(*assigneeID))
+	}
+	var rows []struct {
+		Status string `json:"status"`
+		Count  int    `json:"count"`
+	}
+	if err := query.GroupBy(task.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &rows); err != nil {
+		return nil, err
+	}
+	counts := make(map[domain.TaskStatus]int, len(rows))
+	for _, row := range rows {
+		counts[domain.TaskStatus(row.Status)] = row.Count
+	}
+	return counts, nil
+}

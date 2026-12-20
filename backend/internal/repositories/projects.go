@@ -287,3 +287,21 @@ func (r *ProjectRepository) Count(ctx context.Context, tenantID uuid.UUID) (int,
 func (r *ProjectRepository) CountTasks(ctx context.Context, tenantID uuid.UUID) (int, error) {
 	return r.client.Task.Query().Where(task.TenantID(tenantID)).Count(ctx)
 }
+
+// StatusCounts returns how many projects of the scope are in each status.
+func (r *ProjectRepository) StatusCounts(ctx context.Context, scope ProjectScope) (map[domain.ProjectStatus]int, error) {
+	var rows []struct {
+		Status string `json:"status"`
+		Count  int    `json:"count"`
+	}
+	err := r.client.Project.Query().Where(scope.predicate()).
+		GroupBy(project.FieldStatus).Aggregate(ent.Count()).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	counts := make(map[domain.ProjectStatus]int, len(rows))
+	for _, row := range rows {
+		counts[domain.ProjectStatus(row.Status)] = row.Count
+	}
+	return counts, nil
+}

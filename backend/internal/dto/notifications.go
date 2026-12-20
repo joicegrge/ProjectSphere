@@ -56,3 +56,17 @@ type AuditEntryResponse struct {
 
 // AuditPage names a page of history for the API documentation.
 type AuditPage = PageResponse[AuditEntryResponse]
+
+// DashboardResponse is the start page of an organization member.
+type DashboardResponse struct {
+	// Counts by status. A status without items is present with 0.
+	ProjectsByStatus map[string]int `json:"projectsByStatus"`
+	TasksByStatus    map[string]int `json:"tasksByStatus"`
+	MyTasksByStatus  map[string]int `json:"myTasksByStatus"`
+	OverdueTotal     int            `json:"overdueTotal"`
+	OverdueTasks     []TaskResponse `json:"overdueTasks"`
+	// Active projects with their progress, the ones ending first.
+	ActiveProjects []ProjectResponse `json:"activeProjects"`
+	// Left out (null) for people who may not read the audit log.
+	RecentActivity []AuditEntryResponse `json:"recentActivity"`
+}

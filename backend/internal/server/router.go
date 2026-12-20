@@ -73,8 +73,11 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	if err != nil {
 		return nil, err
 	}
-	projects := handlers.NewProjectHandler(services.NewProjectService(store, authorizer, files), userService)
-	tasks := handlers.NewTaskHandler(services.NewTaskService(store, authorizer, files))
+	projectService := services.NewProjectService(store, authorizer, files)
+	taskService := services.NewTaskService(store, authorizer, files)
+	projects := handlers.NewProjectHandler(projectService, userService)
+	tasks := handlers.NewTaskHandler(taskService)
+	dashboard := handlers.NewDashboardHandler(services.NewDashboardService(store, authorizer, projectService, taskService))
 	comments := handlers.NewCommentHandler(services.NewCommentService(store, authorizer))
 	notifications := handlers.NewNotificationHandler(services.NewNotificationService(store))
 	audit := handlers.NewAuditHandler(services.NewAuditService(store, authorizer))
@@ -138,6 +141,8 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenantArea.PUT("/tasks/:id", tasks.Update)
 	tenantArea.PATCH("/tasks/:id/status", tasks.ChangeStatus)
 	tenantArea.DELETE("/tasks/:id", tasks.Delete)
+
+	tenantArea.GET("/dashboard", dashboard.Get)
 
 	// Alerts of the logged-in user, and the history of the organization.
 	tenantArea.GET("/notifications", notifications.List)

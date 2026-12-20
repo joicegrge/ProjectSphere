@@ -185,6 +185,10 @@ func (s *ProjectService) Update(ctx context.Context, actor Actor, tenantID, id u
 			if _, err := tx.Projects.RemoveMember(ctx, tenantID, id, managerID); err != nil {
 				return err
 			}
+			// The old manager is no longer part of the project, so their tasks are free.
+			if err := tx.Tasks.UnassignInProject(ctx, tenantID, id, existing.ManagerID); err != nil {
+				return err
+			}
 		}
 
 		details := map[string]any{}
@@ -276,6 +280,10 @@ func (s *ProjectService) RemoveMember(ctx context.Context, actor Actor, tenantID
 		}
 		if !removed {
 			return apperror.NotFound("This person is not a member of the project.")
+		}
+		// Somebody who left cannot keep tasks of the project.
+		if err := tx.Tasks.UnassignInProject(ctx, tenantID, projectID, userID); err != nil {
+			return fmt.Errorf("unassign tasks: %w", err)
 		}
 		return tx.Audit.Record(ctx, projectEntry(actor, tenantID, projectID, "project.member_removed",
 			map[string]any{"userId": userID.String()}))

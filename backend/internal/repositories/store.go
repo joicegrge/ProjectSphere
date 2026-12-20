@@ -20,6 +20,7 @@ type Store struct {
 	Settings    *SettingRepository
 	Support     *SupportRepository
 	Projects    *ProjectRepository
+	Tasks       *TaskRepository
 }
 
 // NewStore creates all repositories on one database client.
@@ -33,6 +34,7 @@ func NewStore(client *ent.Client) *Store {
 		Settings:    &SettingRepository{client: client},
 		Support:     &SupportRepository{client: client},
 		Projects:    &ProjectRepository{client: client},
+		Tasks:       &TaskRepository{client: client},
 	}
 }
 

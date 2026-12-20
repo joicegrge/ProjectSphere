@@ -67,7 +67,9 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	support := handlers.NewSupportHandler(services.NewSupportService(store))
 	userService := services.NewUserService(store)
 	users := handlers.NewUserHandler(userService)
-	projects := handlers.NewProjectHandler(services.NewProjectService(store, services.NewAuthorizer(store)), userService)
+	authorizer := services.NewAuthorizer(store)
+	projects := handlers.NewProjectHandler(services.NewProjectService(store, authorizer), userService)
+	tasks := handlers.NewTaskHandler(services.NewTaskService(store, authorizer))
 	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
 	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
 
@@ -119,6 +121,14 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenantArea.POST("/projects/:id/members", projects.AddMember)
 	tenantArea.DELETE("/projects/:id/members/:userId", projects.RemoveMember)
 	tenantArea.GET("/people", projects.People)
+
+	// Tasks. A task is visible to everybody who can see its project.
+	tenantArea.GET("/tasks", tasks.List)
+	tenantArea.POST("/tasks", tasks.Create)
+	tenantArea.GET("/tasks/:id", tasks.Get)
+	tenantArea.PUT("/tasks/:id", tasks.Update)
+	tenantArea.PATCH("/tasks/:id/status", tasks.ChangeStatus)
+	tenantArea.DELETE("/tasks/:id", tasks.Delete)
 
 	// Only the Organization Admin.
 	orgAdmin := tenantArea.Group("", middleware.RequireRole(domain.RoleOrgAdmin))

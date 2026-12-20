@@ -4,8 +4,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { apiInterceptor } from '../../core/interceptors/api.interceptor';
+import { User } from '../../core/models/auth.models';
 import { Person } from '../../core/models/projects.models';
 import { Task } from '../../core/models/tasks.models';
+import { SessionService } from '../../core/services/session.service';
 import { stubDialogElement } from '../../shared/dialog/dialog-testing';
 import { TaskDetailPage } from './task-detail';
 
@@ -45,6 +47,12 @@ describe('TaskDetailPage', () => {
     fixture.detectChanges();
     http.expectOne(URL).flush(loaded);
     fixture.detectChanges();
+    // The comments and the files load themselves. These tests are about the task.
+    http
+      .expectOne((r) => r.url === `${URL}/comments`)
+      .flush({ items: [], total: 0, page: 1, pageSize: 20 });
+    http.expectOne(`${URL}/attachments`).flush({ items: [], maxUploadMb: 10 });
+    fixture.detectChanges();
   };
 
   beforeEach(() => {
@@ -57,6 +65,11 @@ describe('TaskDetailPage', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
+    TestBed.inject(SessionService).start(
+      'token',
+      { id: 'me', role: 'org_admin', permissions: [] } as unknown as User,
+      false,
+    );
     navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   });
 
@@ -74,7 +87,7 @@ describe('TaskDetailPage', () => {
 
   it('offers only what the server allows', () => {
     open(task({ access: { edit: false, delete: false, changeStatus: true } }));
-    expect(buttons()).toEqual([]); // no Edit and no Delete
+    expect(buttons()).toEqual([]); // no Edit, Delete or comment actions
     expect(element.querySelector('#task-status-select')).not.toBeNull();
   });
 

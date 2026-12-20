@@ -87,6 +87,11 @@
     </section>
   </div>
 
+  <div class="task-grid task-grid--below">
+    <app-task-comments [taskId]="task.id" />
+    <app-task-files [taskId]="task.id" />
+  </div>
+
   <app-task-form-dialog
     [open]="formOpen()"
     [task]="task"

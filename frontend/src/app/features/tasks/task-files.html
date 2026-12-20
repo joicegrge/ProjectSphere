@@ -1,0 +1,65 @@
+<section class="card">
+  <h2 class="card__heading">
+    Files
+    @if (files().length > 0) {
+      <span class="muted">({{ files().length }})</span>
+    }
+  </h2>
+
+  @if (errorMessage()) {
+    <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+  } @else if (loading()) {
+    <span class="skeleton" role="status" aria-label="Loading the files"></span>
+  } @else if (files().length === 0) {
+    <p class="muted">There are no files yet.</p>
+  } @else {
+    <ul class="comments">
+      @for (file of files(); track file.id) {
+        <li class="comment">
+          <div class="comment__head">
+            <button class="link-button" type="button" (click)="download(file)">
+              {{ file.fileName }}
+            </button>
+            <span class="muted">{{ size(file.sizeBytes) }}</span>
+          </div>
+          <span class="muted">
+            {{ file.uploadedBy.fullName }} · {{ file.createdAt | date: 'd MMM y, h:mm a' }}
+          </span>
+          @if (file.access.delete) {
+            <div class="comment__actions">
+              <button class="link-button" type="button" (click)="toDelete.set(file)">Delete</button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  @if (canUpload) {
+    <div class="comment-form">
+      <label class="button button--secondary" for="task-file">
+        {{ uploading() ? 'Uploading…' : 'Upload a file' }}
+      </label>
+      <input
+        class="visually-hidden"
+        id="task-file"
+        type="file"
+        [disabled]="uploading()"
+        (change)="onChosen($event)"
+      />
+      <p class="muted">Documents, images, text and zip files, up to {{ maxMb() }} MB.</p>
+    </div>
+  }
+</section>
+
+<app-confirm-dialog
+  heading="Delete file?"
+  [message]="'“' + (toDelete()?.fileName ?? '') + '” will be deleted. This cannot be undone.'"
+  confirmLabel="Delete file"
+  [danger]="true"
+  [open]="toDelete() !== null"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="toDelete.set(null)"
+/>

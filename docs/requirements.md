@@ -62,8 +62,8 @@ only when the feature works and was tested.
 - [x] Search, filter, sort and pagination
 
 ## Part 9: Comments and attachments
-- [ ] Task comments
-- [ ] Secure upload and download
+- [x] Task comments
+- [x] Secure upload and download
 
 ## Part 10: Notifications and audit logs
 - [ ] In-app task and project notifications

@@ -1,0 +1,118 @@
+<section class="card">
+  <h2 class="card__heading">
+    Comments
+    @if (total() > 0) {
+      <span class="muted">({{ total() }})</span>
+    }
+  </h2>
+
+  @if (errorMessage()) {
+    <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+    <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+  } @else if (loading() && comments().length === 0) {
+    <span class="skeleton" role="status" aria-label="Loading the comments"></span>
+  } @else if (comments().length === 0) {
+    <p class="muted">There are no comments yet.</p>
+  } @else {
+    <ul class="comments">
+      @for (comment of comments(); track comment.id) {
+        <li class="comment">
+          <div class="comment__head">
+            <strong>{{ comment.author.fullName }}</strong>
+            <span class="muted">
+              {{ comment.createdAt | date: 'd MMM y, h:mm a' }}
+              @if (comment.edited) {
+                · edited
+              }
+            </span>
+          </div>
+
+          @if (editingId() === comment.id) {
+            <form [formGroup]="editor" (ngSubmit)="saveEdit()">
+              <label class="visually-hidden" [for]="'edit-' + comment.id">Edit the comment</label>
+              <textarea
+                class="field__input field__input--area"
+                [id]="'edit-' + comment.id"
+                formControlName="body"
+                rows="3"
+              ></textarea>
+              <div class="comment__actions">
+                <button
+                  class="button button--primary"
+                  type="submit"
+                  [disabled]="editor.invalid || sending()"
+                >
+                  Save
+                </button>
+                <button
+                  class="button button--secondary"
+                  type="button"
+                  (click)="editingId.set(null)"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          } @else {
+            <p class="comment__body">{{ comment.body }}</p>
+            @if (comment.access.edit || comment.access.delete) {
+              <div class="comment__actions">
+                @if (comment.access.edit) {
+                  <button class="link-button" type="button" (click)="startEdit(comment)">
+                    Edit
+                  </button>
+                }
+                @if (comment.access.delete) {
+                  <button class="link-button" type="button" (click)="toDelete.set(comment)">
+                    Delete
+                  </button>
+                }
+              </div>
+            }
+          }
+        </li>
+      }
+    </ul>
+    @if (hasMore()) {
+      <button
+        class="button button--secondary"
+        type="button"
+        [disabled]="loading()"
+        (click)="loadMore()"
+      >
+        Show more comments
+      </button>
+    }
+  }
+
+  @if (canWrite) {
+    <form class="comment-form" [formGroup]="newComment" (ngSubmit)="send()">
+      <label class="field__label" for="new-comment">Write a comment</label>
+      <textarea
+        class="field__input field__input--area"
+        id="new-comment"
+        formControlName="body"
+        rows="3"
+        placeholder="Share an update or ask a question"
+      ></textarea>
+      <button
+        class="button button--primary"
+        type="submit"
+        [disabled]="newComment.invalid || sending()"
+      >
+        {{ sending() ? 'Sending…' : 'Comment' }}
+      </button>
+    </form>
+  }
+</section>
+
+<app-confirm-dialog
+  heading="Delete comment?"
+  message="This comment will be deleted. This cannot be undone."
+  confirmLabel="Delete comment"
+  [danger]="true"
+  [open]="toDelete() !== null"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (cancelled)="toDelete.set(null)"
+/>

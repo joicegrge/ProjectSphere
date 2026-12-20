@@ -74,7 +74,11 @@ describe('TaskList', () => {
       ],
     });
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(SessionService).start('token', { id: 'me', role, permissions } as User, false);
+    TestBed.inject(SessionService).start(
+      'token',
+      { id: 'me', role, permissions } as unknown as User,
+      false,
+    );
 
     fixture = TestBed.createComponent(TaskList);
     element = fixture.nativeElement as HTMLElement;

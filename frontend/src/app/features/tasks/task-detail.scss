@@ -17,6 +17,14 @@
   }
 }
 
+.task-grid--below {
+  margin-top: var(--space-4);
+
+  @media (min-width: 960px) {
+    grid-template-columns: 3fr 2fr; // comments wider than files
+  }
+}
+
 .description {
   margin: 0;
   font-size: 0.875rem;

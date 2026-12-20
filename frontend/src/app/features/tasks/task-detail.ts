@@ -10,12 +10,23 @@ import { ConfirmDialog } from '../../shared/dialog/confirm-dialog';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { StatusBadge, humanize } from '../../shared/status-badge/status-badge';
 import { ToastService } from '../../shared/toast/toast.service';
+import { TaskComments } from './task-comments';
+import { TaskFiles } from './task-files';
 import { TaskFormDialog } from './task-form-dialog';
 
 /** One task: its details, and the actions that the user may do with it. */
 @Component({
   selector: 'app-task-detail',
-  imports: [DatePipe, RouterLink, PageHeader, StatusBadge, ConfirmDialog, TaskFormDialog],
+  imports: [
+    DatePipe,
+    RouterLink,
+    PageHeader,
+    StatusBadge,
+    ConfirmDialog,
+    TaskFormDialog,
+    TaskComments,
+    TaskFiles,
+  ],
   templateUrl: './task-detail.html',
   styleUrl: './task-detail.scss',
 })

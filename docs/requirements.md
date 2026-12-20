@@ -56,10 +56,10 @@ only when the feature works and was tested.
 - [x] Search, filter, sort and pagination
 
 ## Part 8: Tasks and My Tasks
-- [ ] Create, read, update and delete
-- [ ] Assignment, priority, status and due date
-- [ ] Team Members see their tasks and update the status
-- [ ] Search, filter, sort and pagination
+- [x] Create, read, update and delete
+- [x] Assignment, priority, status and due date
+- [x] Team Members see their tasks and update the status
+- [x] Search, filter, sort and pagination
 
 ## Part 9: Comments and attachments
 - [ ] Task comments

@@ -76,6 +76,9 @@ docs/                    requirements, setup, lessons, diagrams
 - Records that only some users may see (projects, tasks) are limited in the query itself, in
   a scope such as `ProjectScope`, so an invisible record answers 404. Changing one is checked
   in this order: visible (404), allowed for this record (403), has the permission (403).
+- The person a task is assigned to may always change its status. Every other change of a
+  task needs a permission. Filters such as `mine=true` take the user from the login, never
+  from the request.
 - Permissions that an administrator can switch (`domain.Permission`) are checked with
   `Authorizer` on every request. They are never read from the token.
 - Rows that two people can change at once are changed with a condition, such as
@@ -100,7 +103,8 @@ docs/                    requirements, setup, lessons, diagrams
   results, `StatusBadge` for statuses.
 - Every page that loads data handles loading, error, empty and success.
 - Lists use `listLoader` (state, paging, stale answers), `DataTable` and `Pagination`.
-  Searching, sorting and paging are done by the backend.
+  Searching, sorting and paging are done by the backend. A list that depends on its inputs
+  starts in `ngOnInit` with `{ autoLoad: false }`, because inputs are unknown in the constructor.
 - A `<form>` needs `[formGroup]`. Without it, the submit button reloads the page.
 - `inject()` only works while a component is being created. Inject services as fields,
   never inside `computed()`, an event handler or a callback.

@@ -70,9 +70,9 @@ only when the feature works and was tested.
 - [x] Audit log visible only to authorized users
 
 ## Part 11: Tenant dashboard
-- [ ] Project and task counts and status summaries from the database
-- [ ] Recent activity and overdue tasks
-- [ ] Project progress and reports limited to the tenant
+- [x] Project and task counts and status summaries from the database
+- [x] Recent activity and overdue tasks
+- [x] Project progress and reports limited to the tenant
 
 ## Part 12: Quality and DevOps
 - [ ] Unit and integration tests for core logic and APIs

@@ -8,6 +8,7 @@ import {
   AppNotification,
   AuditEntry,
   AuditQuery,
+  Dashboard,
   NotificationQuery,
 } from '../models/notifications.models';
 
@@ -49,5 +50,10 @@ export class NotificationService {
   /** Needs the permission audit.view. */
   auditLog(query: AuditQuery): Observable<Page<AuditEntry>> {
     return this.http.get<Page<AuditEntry>>('/api/v1/audit-logs', { params: toParams(query) });
+  }
+
+  /** The numbers of the start page. The server limits them to what the user may see. */
+  dashboard(): Observable<Dashboard> {
+    return this.http.get<Dashboard>('/api/v1/dashboard');
   }
 }

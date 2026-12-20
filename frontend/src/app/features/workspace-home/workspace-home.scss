@@ -1,0 +1,52 @@
+// Cards side by side on wide screens, one below the other on phones
+.home-grid {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 960px) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.bars__row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2rem;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+}
+
+.bars__value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4);
+
+  li {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+    overflow-wrap: anywhere;
+  }
+}
+
+.home-more {
+  float: right;
+  font-size: 0.875rem;
+  font-weight: 400;
+}

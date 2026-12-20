@@ -1,3 +1,6 @@
+import { Project } from './projects.models';
+import { Task } from './tasks.models';
+
 // Alerts and the audit log (Go: dto/notifications.go).
 
 export interface AppNotification {
@@ -45,4 +48,17 @@ export interface AuditQuery {
   page: number;
   pageSize: number;
   category: AuditCategory;
+}
+
+/** The start page numbers (Go: dto.DashboardResponse). */
+export interface Dashboard {
+  /** Every status is present, also with 0. */
+  projectsByStatus: Record<string, number>;
+  tasksByStatus: Record<string, number>;
+  myTasksByStatus: Record<string, number>;
+  overdueTotal: number;
+  overdueTasks: Task[];
+  activeProjects: Project[];
+  /** Null when the user may not read the audit log. */
+  recentActivity: AuditEntry[] | null;
 }

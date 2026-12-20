@@ -1,0 +1,122 @@
+<app-page-header [heading]="greeting()" text="What is happening in the projects you can see." />
+
+@if (errorMessage()) {
+  <p class="alert alert--error" role="alert">{{ errorMessage() }}</p>
+  <button class="button button--secondary" type="button" (click)="load()">Try again</button>
+} @else {
+  <div class="card-grid">
+    <app-stat-card icon="folder" label="Projects" [value]="projectTotal()" />
+    <app-stat-card icon="tasks" label="Open tasks" [value]="open()" />
+    <app-stat-card icon="check" label="My open tasks" [value]="myOpen()" />
+    <app-stat-card icon="alert" label="Overdue tasks" [value]="data()?.overdueTotal ?? null" />
+  </div>
+
+  @if (data(); as data) {
+    <div class="home-grid">
+      <section class="card">
+        <h2 class="card__heading">Tasks by status</h2>
+        <ul class="bars">
+          @for (status of statuses; track status.value) {
+            <li class="bars__row">
+              <span class="bars__label">{{ status.label }}</span>
+              <span class="progress__track" aria-hidden="true">
+                <span class="progress__bar" [style.width.%]="share(status.value)"></span>
+              </span>
+              <span class="bars__value">{{ data.tasksByStatus[status.value] }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 class="card__heading">Active projects</h2>
+        @if (data.activeProjects.length === 0) {
+          <p class="muted">There are no active projects.</p>
+        } @else {
+          <ul class="plain-list">
+            @for (project of data.activeProjects; track project.id) {
+              <li>
+                <a class="link-strong" [routerLink]="['/workspace/projects', project.id]">{{
+                  project.name
+                }}</a>
+                <div class="progress">
+                  <span
+                    class="progress__track"
+                    role="progressbar"
+                    [attr.aria-label]="'Tasks done in ' + project.name"
+                    [attr.aria-valuenow]="percent(project.doneCount, project.taskCount)"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                  >
+                    <span
+                      class="progress__bar"
+                      [style.width.%]="percent(project.doneCount, project.taskCount)"
+                    ></span>
+                  </span>
+                  <span class="progress__label">
+                    {{
+                      project.taskCount === 0
+                        ? 'No tasks yet'
+                        : project.doneCount + ' of ' + project.taskCount + ' tasks done'
+                    }}
+                  </span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="card">
+        <h2 class="card__heading">
+          Overdue tasks
+          @if (data.overdueTotal > data.overdueTasks.length) {
+            <a class="link-strong home-more" routerLink="/workspace/tasks">See all</a>
+          }
+        </h2>
+        @if (data.overdueTasks.length === 0) {
+          <p class="muted">Nothing is late. Well done.</p>
+        } @else {
+          <ul class="plain-list">
+            @for (task of data.overdueTasks; track task.id) {
+              <li>
+                <a class="link-strong" [routerLink]="['/workspace/tasks', task.id]">{{
+                  task.title
+                }}</a>
+                <span class="muted">
+                  {{ task.project.name }} · due {{ task.dueDate | date: 'd MMM y' }}
+                </span>
+                <app-status-badge [value]="task.status" />
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (data.recentActivity; as activity) {
+        <section class="card">
+          <h2 class="card__heading">
+            Recent activity
+            <a class="link-strong home-more" routerLink="/workspace/audit-log">Audit log</a>
+          </h2>
+          @if (activity.length === 0) {
+            <p class="muted">Nothing has happened yet.</p>
+          } @else {
+            <ul class="plain-list">
+              @for (entry of activity; track entry.id) {
+                <li>
+                  <span>{{ label(entry.action) }}</span>
+                  <span class="muted">
+                    {{ entry.actor }} · {{ entry.createdAt | date: 'd MMM, h:mm a' }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <span class="skeleton" role="status" aria-label="Loading the dashboard"></span>
+  }
+}

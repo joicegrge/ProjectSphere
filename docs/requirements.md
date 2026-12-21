@@ -75,9 +75,9 @@ only when the feature works and was tested.
 - [x] Project progress and reports limited to the tenant
 
 ## Part 12: Quality and DevOps
-- [ ] Unit and integration tests for core logic and APIs
-- [ ] Angular tests for key components and forms
-- [ ] At least one end-to-end workflow
+- [x] Unit and integration tests for core logic and APIs
+- [x] Angular tests for key components and forms
+- [x] At least one end-to-end workflow
 - [ ] Dockerfiles and Docker Compose
 - [ ] CI pipeline (GitHub Actions)
 

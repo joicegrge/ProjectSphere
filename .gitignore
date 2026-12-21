@@ -17,3 +17,7 @@ backend/uploads/
 .idea/
 .DS_Store
 Thumbs.db
+
+# End-to-end test results
+frontend/test-results/
+frontend/playwright-report/

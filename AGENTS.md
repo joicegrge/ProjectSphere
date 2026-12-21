@@ -132,6 +132,7 @@ Say what a block is for and why it exists. Do not repeat what the code already s
 | Test app | frontend | `npm test -- --watch=false` |
 | Build app | frontend | `npm run build` |
 | Format app | frontend | `npm run format` |
+| End-to-end test | frontend | `npm run e2e` |
 
 ## Definition of done
 

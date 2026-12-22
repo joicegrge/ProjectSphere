@@ -219,6 +219,15 @@ With the API running locally, the interactive documentation is at
 http://localhost:8080/swagger/index.html (switched off in production, including Docker). The same
 content is in [swagger.yaml](backend/apidocs/swagger.yaml).
 
+![Swagger API documentation](docs/screenshots/25-swagger-overview.png)
+
+<details>
+<summary>More endpoints</summary>
+
+![Swagger endpoints](docs/screenshots/26-swagger-endpoints.png)
+
+</details>
+
 ## How to run
 
 ### Option 1: with Docker
@@ -454,7 +463,7 @@ Select a role to see its screens.
 | Dockerfiles, Docker Compose, CI pipeline | Done | [How to run](#how-to-run), `.github/workflows/` |
 | Database ER diagram and migrations | Done | [docs/er-diagram.md](docs/er-diagram.md), `backend/migrations` |
 | Application architecture diagram | Done | [Architecture](#application-architecture-diagram) |
-| Screenshots of every module | Pending | |
+| Screenshots of every module | Done | [Screenshots](#screenshots) |
 | Demo video (5 to 10 minutes) | Pending | |
 
 ## Documentation

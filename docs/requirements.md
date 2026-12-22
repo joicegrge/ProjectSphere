@@ -84,8 +84,8 @@ only when the feature works and was tested.
 ## Part 13: Submission
 - [x] Repository with meaningful commits
 - [x] Application architecture diagram
-- [ ] Complete API documentation
-- [ ] Test results and screenshots of every module
+- [x] Complete API documentation
+- [x] Test results and screenshots of every module
 - [ ] Demo video, 5 to 10 minutes
-- [ ] Complete README
+- [x] Complete README
 - [ ] Submitted within 3 days of the start time

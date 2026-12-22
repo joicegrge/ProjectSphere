@@ -1,0 +1,62 @@
+# Starts the whole application: database -> migrations (once) -> API -> website.
+# Passwords and secrets are read from the .env file next to this one, which is never
+# committed. See docs/docker-guide.md.
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: projectsphere
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: projectsphere
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U projectsphere -d projectsphere"]
+      interval: 5s
+      retries: 20
+
+  # Changes the database once, before the API starts.
+  migrate:
+    build: ./backend
+    command: ["migrate", "up"]
+    environment: &api-env
+      APP_ENV: production
+      DATABASE_URL: postgres://projectsphere:${DB_PASSWORD}@db:5432/projectsphere?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      UPLOAD_DIR: /data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: ./backend
+    environment: *api-env
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
+
+  # Only when asked for: loads the sample users.
+  seed:
+    build: ./backend
+    command: ["seed"]
+    profiles: ["sample"]
+    environment:
+      <<: *api-env
+      APP_ENV: development
+      SEED_PASSWORD: ${SEED_PASSWORD:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:
+  uploads:

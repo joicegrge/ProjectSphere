@@ -88,5 +88,4 @@ only when the feature works and was tested.
 - [ ] Test results and screenshots of every module
 - [ ] Demo video, 5 to 10 minutes
 - [ ] Complete README
-- [ ] Project explanation PDF for the technical discussion
 - [ ] Submitted within 3 days of the start time

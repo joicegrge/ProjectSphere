@@ -1,19 +1,198 @@
-# ProjectSphere
+# ProjectSphere: Team and Resource Management Platform
 
-A multi-tenant platform where organizations manage their projects, teams and tasks,
-with each organization's data kept separate.
+[![CI](https://github.com/joicegrge/ProjectSphere/actions/workflows/ci.yml/badge.svg)](https://github.com/joicegrge/ProjectSphere/actions/workflows/ci.yml)
 
-**Stack:** Angular, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL
+A multi-tenant SaaS application where organizations manage their projects, teams and daily tasks in
+one place. Many organizations share the same platform, and each one sees only its own data.
 
-> In development. Progress is tracked in [docs/requirements.md](docs/requirements.md).
+**Contents:** [About](#about-the-project) · [Roles](#roles-and-user-flow) · [Features](#features) ·
+[Tech stack](#tech-stack) · [Frontend](#frontend) · [Backend](#backend) · [Database](#database) ·
+[Architecture](#application-architecture-diagram) · [Security](#security-and-tenant-isolation) ·
+[API](#api) · [How to run](#how-to-run) · [Testing](#testing-and-ci) ·
+[Requirements](#requirements-checklist)
 
-## Prerequisites
+## About the project
 
-- Go 1.27 or newer
-- Node.js 26 and npm (the versions used for development)
-- PostgreSQL 18
+**The problem.** Teams often coordinate work across spreadsheets, emails and chat messages. Nobody has
+one clear view of who owns what, what is late, or how a project is going.
 
-## Run locally
+**The solution.** ProjectSphere gives each organization its own secure workspace to plan projects,
+assign tasks, track deadlines, discuss work, share files and follow progress.
+
+- One place for projects, teams, tasks and related documents
+- Clear ownership, priority, status and due date for every task
+- A dashboard with progress, finished work and overdue tasks
+- Role-based access, and strict separation between customer organizations
+
+## Roles and user flow
+
+Everybody signs in on the same login page. The server recognises the role and opens the matching area.
+Nobody can choose or change their organization: the server takes it from the signed-in account.
+
+| Role | What they do |
+|---|---|
+| **Super Admin** (platform) | registers organizations, activates and deactivates them, sees all organizations with their contacts and status, manages platform settings and activity. Reads an organization's data only after that organization approves a time-limited support request |
+| **Organization Admin** | manages the company profile, users, roles and permissions, sees all projects and the audit log |
+| **Project Manager** | creates projects, adds members, creates and assigns tasks, follows progress |
+| **Team Member** | sees assigned tasks, updates their status, comments and uploads files |
+
+## Features
+
+| Module | What it does |
+|---|---|
+| **Sign in and account** | login, logout, "remember me", own profile, change password |
+| **Organizations** | register, activate and deactivate tenants, each with a unique code; platform totals |
+| **Support access** | request, approve or reject, time limit, early end, every view recorded |
+| **Users and permissions** | add, edit, activate and deactivate users, reset passwords, switch permissions per role |
+| **Projects** | create, edit, delete, dates, priority, status, manager and members, progress |
+| **Tasks and My tasks** | create, assign, due date, priority, status, overdue marking |
+| **Comments and files** | discussion on each task; secure upload and download |
+| **Notifications** | alerts for assignments, status changes, comments and new project members, with an unread counter |
+| **Audit log** | who did what, filtered by kind of activity |
+| **Dashboard** | counts, task status summary, active projects, overdue tasks, recent activity |
+| **Lists** | search, filters, sorting and pagination, all done by the server |
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Angular 22, TypeScript, SCSS, signals, RxJS, reactive forms |
+| Backend | Go 1.27, Gin (REST API), Ent (ORM) |
+| Database | PostgreSQL 18, versioned SQL migrations (goose) |
+| Security | JWT login tokens, bcrypt password hashing, role-based access control |
+| API documentation | OpenAPI / Swagger |
+| Testing | Go tests on a real PostgreSQL, Vitest, Playwright |
+| DevOps | Docker, Docker Compose, Nginx, GitHub Actions |
+
+## Frontend
+
+The Angular app lives in [`frontend/`](frontend).
+
+```
+src/app/
+  core/       models, services, guards, interceptor, list loading
+  shared/     reusable table, pagination, dialogs, form field, status badge, toasts
+  layout/     sidebar, header and the role-based menu
+  features/   one folder per page or module
+src/styles/   design tokens and shared styles
+```
+
+- **Standalone components** in a feature-based structure, each page **lazy loaded**
+- **Route guards** by role and by permission; the menu follows the same rules
+- **Reactive forms** with validation, and **typed models** for all API data
+- **Services** make every API call; an **HTTP interceptor** adds the login token and turns failures
+  into one error shape
+- **Signals** hold the state, **RxJS** handles requests (an old answer never replaces a newer one)
+- Every data page handles **loading, error, empty and success**
+- **Responsive** layout for desktop, tablet and phone
+
+## Backend
+
+The Go API lives in [`backend/`](backend).
+
+```
+handler     reads the request, writes the response
+  service     business rules and permissions
+    repository  database queries, always filtered by organization
+      Ent -> PostgreSQL
+```
+
+| Folder | Holds |
+|---|---|
+| `cmd/` | the API, migration and sample-data programs, and the server for the end-to-end test |
+| `internal/server`, `middleware` | routes; login, role checks, logging and error handling |
+| `internal/handlers`, `services`, `repositories` | the three layers |
+| `internal/dto` | request and response shapes |
+| `internal/security`, `storage` | passwords and tokens; uploaded files |
+| `ent/schema`, `migrations` | tables and SQL migrations |
+
+Requests are validated before use, errors are answered in one place with the correct HTTP status, logs
+are structured, actions that change several tables run in a **transaction**, and all settings come
+from the environment.
+
+## Database
+
+The main tables are organizations (tenants), users, role permissions, projects, project members, tasks,
+comments, attachments, notifications, audit logs, support access grants and platform settings. Foreign
+keys, check constraints and indexes are part of the migrations.
+
+### Database ER diagram
+
+See [docs/er-diagram.md](docs/er-diagram.md).
+
+## Application architecture diagram
+
+*To be added.*
+
+## Security and tenant isolation
+
+**Tenant isolation**
+
+- The organization ID comes only from the signed-in account on the server, never from the request
+- Every query on organization data filters by it
+- A record of another organization answers **404**, so its existence is not revealed
+- People see only the projects they manage or belong to; the Organization Admin sees all of their own
+
+**Access control**
+
+- Every protected endpoint checks the role on the server. Hiding a button is only for convenience
+- Permissions an administrator can switch are read from the database on every request
+- A task's assignee may always change its status; other changes need a permission
+
+**Passwords and sessions**
+
+- Passwords: at least 8 characters with a letter and a number, stored as bcrypt hashes
+- Login is limited to 5 attempts per account and 50 per address in 15 minutes
+- Deactivating a user or organization, or changing a password, ends old sessions
+
+**File uploads**
+
+- The user's file name is never used as a path
+- Only allowed file types, and the content must match the type
+- The size limit is a platform setting, enforced while the file is written
+- Downloads need permission to see the task, and are sent as "save only"
+
+## API
+
+REST with JSON, under `/api/v1`.
+
+| Group | Paths |
+|---|---|
+| Sign in and account | `/auth/*`, `/public/info` |
+| Platform (Super Admin) | `/platform/tenants`, `/platform/settings`, `/platform/activity`, `/platform/support-access` |
+| Organization | `/organization`, `/users`, `/people`, `/permissions`, `/support-access` |
+| Work | `/projects`, `/tasks`, `/tasks/{id}/comments`, `/tasks/{id}/attachments` |
+| Overview | `/dashboard`, `/notifications`, `/audit-logs` |
+| Health | `/health`, `/health/ready` |
+
+With the API running locally, the interactive documentation is at
+http://localhost:8080/swagger/index.html (switched off in production, including Docker). The same
+content is in [swagger.yaml](backend/apidocs/swagger.yaml).
+
+## How to run
+
+### Option 1: with Docker
+
+Needs Docker Desktop.
+
+1. Create a file `.env` in the project folder:
+   ```
+   DB_PASSWORD=letters-and-numbers-only
+   JWT_SECRET=a-long-random-text-of-40-or-more-characters
+   SEED_PASSWORD=password-for-the-sample-users
+   ```
+2. Start everything and load the sample users:
+   ```
+   docker compose up --build -d
+   docker compose --profile sample run --rm seed
+   ```
+3. Open http://localhost:8081.
+
+Stop with `docker compose down` (the data is kept). Details: [docs/docker-guide.md](docs/docker-guide.md).
+
+### Option 2: without Docker
+
+Needs Go 1.27, Node.js 24 or newer with npm, and PostgreSQL 18.
 
 1. Create the database and `backend/.env` by following
    [docs/database-setup.md](docs/database-setup.md).
@@ -32,25 +211,25 @@ with each organization's data kept separate.
    ```
 4. Open http://localhost:4200.
 
-## Configuration
+### Configuration
 
-Settings are read from `backend/.env` or from environment variables.
+Read from `backend/.env` or from environment variables.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `APP_ENV` | `development` | `development`, `test` or `production` |
-| `PORT` | `8080` | Port of the API |
+| `PORT` | `8080` | port of the API |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
-| `DATABASE_URL` | none, required | PostgreSQL connection string |
-| `JWT_SECRET` | none, required | Signs the login tokens, at least 32 characters |
-| `TRUSTED_PROXIES` | none | Proxies that may report the visitor's IP address |
-| `TEST_DATABASE_URL` | none | Separate database for automated tests |
-| `SEED_PASSWORD` | none | Password of the sample users, development only |
+| `DATABASE_URL` | required | PostgreSQL connection |
+| `JWT_SECRET` | required | signs the login tokens, at least 32 characters |
+| `UPLOAD_DIR` | `uploads` | folder for uploaded files |
+| `TRUSTED_PROXIES` | none | proxies that may report the visitor's IP address |
+| `TEST_DATABASE_URL` | none | separate database for tests |
+| `SEED_PASSWORD` | none | password of the sample users, development only |
 
-## Sample users
+### Sample users
 
-`go run ./cmd/seed` creates these accounts. They all use `SEED_PASSWORD`. It creates no
-projects or tasks: enter your own in the application.
+All use `SEED_PASSWORD`. No sample projects or tasks are created.
 
 | Role | Acme Technologies | Globex Solutions |
 |---|---|---|
@@ -60,27 +239,52 @@ projects or tasks: enter your own in the application.
 
 The Super Admin is `superadmin@projectsphere.test` and belongs to no organization.
 
-## API
+## Testing and CI
 
-Run the API and open http://localhost:8080/swagger/index.html for the interactive
-documentation. The same content is in [swagger.yaml](backend/apidocs/swagger.yaml).
+| Tests | What they cover | Command |
+|---|---|---|
+| Backend | unit, API, permission and tenant isolation tests on a real PostgreSQL | `cd backend` then `go test ./...` |
+| Frontend | 139 tests of components, pages and forms | `cd frontend` then `npm test -- --watch=false` |
+| End to end | a manager and a team member complete a task together in a browser | `cd frontend` then `npm run e2e` |
 
-## Tests
+Database tests need `TEST_DATABASE_URL`. The end-to-end test uses its own area of the test database, and
+uses Microsoft Edge on a local computer.
 
-```
-cd backend
-go test ./...
-```
+On every push, [GitHub Actions](.github/workflows/ci.yml) runs four jobs: **Backend** (formatting, vet,
+tests), **Frontend** (formatting, tests, build), **End to end** and **Docker** (image build).
 
-Database tests use `TEST_DATABASE_URL` and are skipped when it is not set.
+![CI pipeline with all four jobs passed](docs/screenshots/ci-passed.png)
 
-```
-cd frontend
-npm test -- --watch=false
-```
+## Screenshots
+
+*To be added.*
+
+## Requirements checklist
+
+| Requirement | Status | Where |
+|---|---|---|
+| Tenant registration, unique identification, activation | Done | Super Admin → Organizations |
+| Login and logout, password hashing, JWT, profile | Done | `services/auth.go`, `services/account.go` |
+| Four-role access control | Done | `middleware/`, `services/authorizer.go` |
+| Tenant isolation on every tenant record and API | Done | `repositories/`, tests in `internal/server` |
+| Project and task management with members and assignment | Done | Projects, Tasks, My tasks |
+| Comments, secure files, notifications, audit log | Done | task page, Notifications, Audit log |
+| Dashboard from database records | Done | Dashboard |
+| Search, filtering, sorting, pagination | Done | list pages |
+| Angular structure, guards, forms, interceptor, states, responsive | Done | [Frontend](#frontend) |
+| Layered Go backend, validation, transactions, logging, health | Done | [Backend](#backend) |
+| OpenAPI / Swagger documentation | Done | [API](#api) |
+| Unit, integration, security, Angular and end-to-end tests | Done | [Testing](#testing-and-ci) |
+| Dockerfiles, Docker Compose, CI pipeline | Done | [How to run](#how-to-run), `.github/workflows/` |
+| Database ER diagram and migrations | Done | [docs/er-diagram.md](docs/er-diagram.md), `backend/migrations` |
+| Application architecture diagram | Pending | |
+| Screenshots of every module | Pending | |
+| Demo video (5 to 10 minutes) | Pending | |
 
 ## Documentation
 
+- [docs/requirements.md](docs/requirements.md): requirements and progress
+- [docs/database-setup.md](docs/database-setup.md) and [docs/docker-guide.md](docs/docker-guide.md): setup
 - [docs/er-diagram.md](docs/er-diagram.md): database design
-- [AGENTS.md](AGENTS.md): structure, conventions and security rules
+- [AGENTS.md](AGENTS.md) and [skills](skills): conventions, security rules and task guides
 - [docs/learning](docs/learning): an explanation of each part

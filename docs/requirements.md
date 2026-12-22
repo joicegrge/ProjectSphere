@@ -78,11 +78,11 @@ only when the feature works and was tested.
 - [x] Unit and integration tests for core logic and APIs
 - [x] Angular tests for key components and forms
 - [x] At least one end-to-end workflow
-- [ ] Dockerfiles and Docker Compose
-- [ ] CI pipeline (GitHub Actions)
+- [x] Dockerfiles and Docker Compose
+- [x] CI pipeline (GitHub Actions)
 
 ## Part 13: Submission
-- [ ] Repository with meaningful commits
+- [x] Repository with meaningful commits
 - [ ] Application architecture diagram
 - [ ] Complete API documentation
 - [ ] Test results and screenshots of every module

@@ -260,15 +260,11 @@ tests), **Frontend** (formatting, tests, build), **End to end** and **Docker** (
 Select a role to see its screens.
 
 <details>
-<summary><b>Sign in</b> (2)</summary>
+<summary><b>Sign in</b> (1)</summary>
 
 **Sign-in page with validation**
 
 ![Sign-in page with validation](docs/screenshots/01-login.png)
-
-**Sign-in on a phone**
-
-![Sign-in on a phone](docs/screenshots/22-mobile-login.png)
 
 </details>
 
@@ -369,6 +365,23 @@ Select a role to see its screens.
 **Notifications**
 
 ![Notifications](docs/screenshots/21-notifications.png)
+
+</details>
+
+<details>
+<summary><b>Mobile view</b> (3)</summary>
+
+**Sign-in on a phone**
+
+![Sign-in on a phone](docs/screenshots/22-mobile-login.png)
+
+**Dashboard on a phone**
+
+![Dashboard on a phone](docs/screenshots/23-mobile-dashboard.png)
+
+**Menu on a phone**
+
+![Menu on a phone](docs/screenshots/24-mobile-menu.png)
 
 </details>
 

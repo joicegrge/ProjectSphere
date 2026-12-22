@@ -1,7 +1,6 @@
-# Connect the local PostgreSQL
+# Database setup
 
-This computer has two versions: **PostgreSQL 18 on port 5432** and PostgreSQL 19 on
-port 5433. The project uses version 18.
+The project uses **PostgreSQL 18** on port 5432. Change the port in `.env` if yours is different.
 
 ## 1. Open a query window
 
@@ -47,7 +46,7 @@ DATABASE_URL=postgres://projectsphere_app:CHANGE_ME@localhost:5432/projectsphere
 
 Set `JWT_SECRET` too. The comment above it in the file shows how to create one.
 
-`.env` is ignored by Git. Do not share it or paste the password into a chat.
+`.env` is ignored by Git. Do not share it.
 
 ## 4. Check it
 

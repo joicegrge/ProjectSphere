@@ -188,7 +188,7 @@ Needs Docker Desktop.
    ```
 3. Open http://localhost:8081.
 
-Stop with `docker compose down` (the data is kept). Details: [docs/docker-guide.md](docs/docker-guide.md).
+Stop with `docker compose down` (the data is kept).
 
 ### Option 2: without Docker
 
@@ -284,7 +284,6 @@ tests), **Frontend** (formatting, tests, build), **End to end** and **Docker** (
 ## Documentation
 
 - [docs/requirements.md](docs/requirements.md): requirements and progress
-- [docs/database-setup.md](docs/database-setup.md) and [docs/docker-guide.md](docs/docker-guide.md): setup
+- [docs/database-setup.md](docs/database-setup.md): database setup
 - [docs/er-diagram.md](docs/er-diagram.md): database design
 - [AGENTS.md](AGENTS.md) and [skills](skills): conventions, security rules and task guides
-- [docs/learning](docs/learning): an explanation of each part

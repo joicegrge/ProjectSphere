@@ -45,7 +45,7 @@ frontend/src/
   styles/_controls.scss  shared look of buttons, fields and messages
   styles/_surfaces.scss  cards, grids and helpers
 skills/                  step-by-step guides for common tasks
-docs/                    requirements, setup, lessons, diagrams
+docs/                    requirements, setup, diagrams
 ```
 
 ## Security rules (never break these)
@@ -137,5 +137,5 @@ Say what a block is for and why it exists. Do not repeat what the code already s
 ## Definition of done
 
 Both sides work together, tests pass, code is formatted, the checklist in
-`docs/requirements.md` is updated, a lesson is added in `docs/learning/`, and the
+`docs/requirements.md` is updated, and the
 work is committed with a clear message such as `feat(auth): add login endpoint`.

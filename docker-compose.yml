@@ -1,6 +1,6 @@
 # Starts the whole application: database -> migrations (once) -> API -> website.
 # Passwords and secrets are read from the .env file next to this one, which is never
-# committed. See docs/docker-guide.md.
+# committed. See README.md.
 services:
   db:
     image: postgres:18-alpine

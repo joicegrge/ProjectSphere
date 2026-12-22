@@ -83,7 +83,7 @@ only when the feature works and was tested.
 
 ## Part 13: Submission
 - [x] Repository with meaningful commits
-- [ ] Application architecture diagram
+- [x] Application architecture diagram
 - [ ] Complete API documentation
 - [ ] Test results and screenshots of every module
 - [ ] Demo video, 5 to 10 minutes

@@ -122,7 +122,57 @@ See [docs/er-diagram.md](docs/er-diagram.md).
 
 ## Application architecture diagram
 
-*To be added.*
+How a request travels through the application:
+
+```mermaid
+flowchart TB
+    user(["Browser: desktop, tablet or phone"])
+
+    subgraph front["Frontend: Angular"]
+        direction TB
+        pages["Pages and shared components"]
+        guards["Route guards"]
+        services["Services"]
+        interceptor["HTTP interceptor: adds the token, handles errors"]
+        guards --> pages --> services --> interceptor
+    end
+
+    proxy["Nginx in Docker, Angular dev server locally"]
+
+    subgraph back["Backend: Go and Gin"]
+        direction TB
+        middleware["Middleware: logging, errors, login, role and organization"]
+        handlers["Handlers: read the request, write the response"]
+        business["Services: business rules and permissions"]
+        repos["Repositories: queries filtered by organization"]
+        ent["Ent ORM"]
+        middleware --> handlers --> business --> repos --> ent
+    end
+
+    db[("PostgreSQL")]
+    files[("File storage for uploads")]
+
+    user --> front
+    front -- "REST and JSON under /api/v1, with JWT" --> proxy
+    proxy --> middleware
+    ent --> db
+    business --> files
+```
+
+How Docker Compose runs it:
+
+```mermaid
+flowchart LR
+    browser(["Browser"]) -- "port 8081" --> web["web: Nginx with the built Angular app"]
+    web -- "/api" --> api["api: Go server"]
+    api --> db[("db: PostgreSQL")]
+    api --> uploads[("uploads volume")]
+    db --> data[("db-data volume")]
+    migrate["migrate: runs once, before the api starts"] --> db
+```
+
+Only the `web` container is reachable from outside. The API and the database stay on Docker's private
+network.
 
 ## Security and tenant isolation
 
@@ -403,7 +453,7 @@ Select a role to see its screens.
 | Unit, integration, security, Angular and end-to-end tests | Done | [Testing](#testing-and-ci) |
 | Dockerfiles, Docker Compose, CI pipeline | Done | [How to run](#how-to-run), `.github/workflows/` |
 | Database ER diagram and migrations | Done | [docs/er-diagram.md](docs/er-diagram.md), `backend/migrations` |
-| Application architecture diagram | Pending | |
+| Application architecture diagram | Done | [Architecture](#application-architecture-diagram) |
 | Screenshots of every module | Pending | |
 | Demo video (5 to 10 minutes) | Pending | |
 

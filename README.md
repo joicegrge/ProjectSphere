@@ -257,7 +257,112 @@ tests), **Frontend** (formatting, tests, build), **End to end** and **Docker** (
 
 ## Screenshots
 
-*To be added.*
+Select a role to see its screens.
+
+<details>
+<summary><b>Sign in</b> (1)</summary>
+
+**Sign-in page with validation**
+
+![Sign-in page with validation](docs/screenshots/01-login.png)
+
+</details>
+
+<details>
+<summary><b>Super Admin</b> (6)</summary>
+
+**Platform dashboard**
+
+![Platform dashboard](docs/screenshots/02-platform-dashboard.png)
+
+**Register an organization**
+
+![Register an organization](docs/screenshots/03-register-organization.png)
+
+**Platform settings**
+
+![Platform settings](docs/screenshots/04-platform-settings.png)
+
+**Platform activity**
+
+![Platform activity](docs/screenshots/05-platform-activity.png)
+
+**Request support access**
+
+![Request support access](docs/screenshots/06-request-support-access.png)
+
+**Support requests**
+
+![Support requests](docs/screenshots/07-support-requests.png)
+
+</details>
+
+<details>
+<summary><b>Organization Admin</b> (6)</summary>
+
+**A support request waiting for approval**
+
+![A support request waiting for approval](docs/screenshots/08-support-approval-pending.png)
+
+**Approve for a limited time**
+
+![Approve for a limited time](docs/screenshots/09-approve-support-access.png)
+
+**Add a user**
+
+![Add a user](docs/screenshots/10-add-user.png)
+
+**Roles and permissions**
+
+![Roles and permissions](docs/screenshots/11-roles-and-permissions.png)
+
+**Organization profile**
+
+![Organization profile](docs/screenshots/12-organization-profile.png)
+
+**Audit log**
+
+![Audit log](docs/screenshots/20-audit-log.png)
+
+</details>
+
+<details>
+<summary><b>Project Manager</b> (5)</summary>
+
+**New project**
+
+![New project](docs/screenshots/13-new-project.png)
+
+**Project details and members**
+
+![Project details and members](docs/screenshots/14-project-detail.png)
+
+**New task**
+
+![New task](docs/screenshots/15-new-task.png)
+
+**Task list**
+
+![Task list](docs/screenshots/16-task-list.png)
+
+**Dashboard**
+
+![Dashboard](docs/screenshots/19-manager-dashboard.png)
+
+</details>
+
+<details>
+<summary><b>Team Member</b> (2)</summary>
+
+**Dashboard**
+
+![Dashboard](docs/screenshots/17-team-member-dashboard.png)
+
+**Task with comments and files**
+
+![Task with comments and files](docs/screenshots/18-task-comments-and-files.png)
+
+</details>
 
 ## Requirements checklist
 

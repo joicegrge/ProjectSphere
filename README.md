@@ -260,11 +260,15 @@ tests), **Frontend** (formatting, tests, build), **End to end** and **Docker** (
 Select a role to see its screens.
 
 <details>
-<summary><b>Sign in</b> (1)</summary>
+<summary><b>Sign in</b> (2)</summary>
 
 **Sign-in page with validation**
 
 ![Sign-in page with validation](docs/screenshots/01-login.png)
+
+**Sign-in on a phone**
+
+![Sign-in on a phone](docs/screenshots/22-mobile-login.png)
 
 </details>
 
@@ -352,7 +356,7 @@ Select a role to see its screens.
 </details>
 
 <details>
-<summary><b>Team Member</b> (2)</summary>
+<summary><b>Team Member</b> (3)</summary>
 
 **Dashboard**
 
@@ -361,6 +365,10 @@ Select a role to see its screens.
 **Task with comments and files**
 
 ![Task with comments and files](docs/screenshots/18-task-comments-and-files.png)
+
+**Notifications**
+
+![Notifications](docs/screenshots/21-notifications.png)
 
 </details>
 

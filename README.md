@@ -52,6 +52,19 @@ Nobody can choose or change their organization: the server takes it from the sig
 | **Dashboard** | counts, task status summary, active projects, overdue tasks, recent activity |
 | **Lists** | search, filters, sorting and pagination, all done by the server |
 
+## Extra features by Joice George
+
+Added beyond the assessment requirements:
+
+- **Own account:** every user can change their password and edit their profile
+- **Password reset:** by the Organization Admin for users, and by the Super Admin for administrators
+- **Login attempt limit** to stop password guessing
+- **Real logout:** the old token stops working after logout, password change or deactivation
+- **Remember me** on the login page
+- **Controlled support access:** approve, reject or revoke, with a time limit and every view recorded
+- **Support access alerts** for the administrator and the Super Admin
+- **Sample users command**, so others can try the application quickly
+
 ## Tech stack
 
 | Layer | Technology |

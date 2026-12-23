@@ -47,7 +47,7 @@ Nobody can choose or change their organization: the server takes it from the sig
 | **Projects** | create, edit, delete, dates, priority, status, manager and members, progress |
 | **Tasks and My tasks** | create, assign, due date, priority, status, overdue marking |
 | **Comments and files** | discussion on each task; secure upload and download |
-| **Notifications** | alerts for assignments, status changes, comments and new project members, with an unread counter |
+| **Notifications** | alerts for assignments, status changes, comments, new project members and support access requests, with an unread counter |
 | **Audit log** | who did what, filtered by kind of activity |
 | **Dashboard** | counts, task status summary, active projects, overdue tasks, recent activity |
 | **Lists** | search, filters, sorting and pagination, all done by the server |

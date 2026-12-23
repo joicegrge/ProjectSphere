@@ -83,6 +83,13 @@ describe('Notifications', () => {
     expect(navigate).toHaveBeenCalledWith('/workspace/projects/p1');
   });
 
+  it('opens the support access list for a support request', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    open([alert({ read: true, entityType: 'support_access', entityId: 'g1' })]);
+    element.querySelector<HTMLButtonElement>('.alert-item')!.click();
+    expect(navigate).toHaveBeenCalledWith('/workspace/support-access');
+  });
+
   it('marks everything as read and loads the list again', () => {
     open([alert()]);
     [...element.querySelectorAll<HTMLButtonElement>('button')]

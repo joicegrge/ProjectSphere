@@ -82,6 +82,27 @@ func TestAlertsAreSentToTheRightPeople(t *testing.T) {
 	}
 }
 
+func TestSupportRequestAlertsTheAdministrators(t *testing.T) {
+	app := newTestApp(t)
+	superAdmin := app.firstSuperAdmin()
+	acmeAdmin := app.login("org_admin@acme.test").Token
+	globexAdmin := app.login("org_admin@globex.test").Token
+
+	grant := app.supportRequest(superAdmin, app.acme.ID)
+
+	list := app.notifications(acmeAdmin, "")
+	if got := notificationTypes(list); len(got) != 1 || got[0] != "support.requested" || list.Unread != 1 {
+		t.Fatalf("administrator alerts = %v, unread %d", got, list.Unread)
+	}
+	if item := list.Items[0]; item.EntityType != "support_access" || item.EntityID == nil || *item.EntityID != grant.ID {
+		t.Errorf("the alert does not point at the request: %+v", item)
+	}
+	// Another organization is not told.
+	if app.notifications(globexAdmin, "").Total != 0 {
+		t.Error("another organization was told")
+	}
+}
+
 func TestReadingNotifications(t *testing.T) {
 	app := newTestApp(t)
 	f := newTaskFixture(app)

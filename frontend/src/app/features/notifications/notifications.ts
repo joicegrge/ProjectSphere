@@ -74,6 +74,10 @@ export class Notifications {
 
   /** The page an alert is about. Alerts about other things have no page. */
   private pathOf(item: AppNotification): string | null {
+    // Support requests are decided on one list, so they have no page of their own.
+    if (item.entityType === 'support_access') {
+      return '/workspace/support-access';
+    }
     if (!item.entityId) {
       return null;
     }

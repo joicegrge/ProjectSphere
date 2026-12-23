@@ -61,8 +61,31 @@ func (s *SupportService) Request(ctx context.Context, actor Actor, tenantID uuid
 		if err != nil {
 			return fmt.Errorf("create support request: %w", err)
 		}
+		if err := notifySupportRequest(ctx, tx, actor, grant); err != nil {
+			return fmt.Errorf("notify administrators: %w", err)
+		}
 		return tx.Audit.Record(ctx, supportEntry(actor, grant, "support.requested"))
 	})
+}
+
+// notifySupportRequest tells the organization's administrators that somebody is
+// waiting for their decision. Only they can approve or reject it.
+func notifySupportRequest(ctx context.Context, tx *repositories.Store, actor Actor, grant *ent.SupportAccessGrant) error {
+	adminIDs, err := tx.Users.ActiveAdminIDs(ctx, grant.TenantID)
+	if err != nil {
+		return err
+	}
+	recipients := make([]*uuid.UUID, len(adminIDs))
+	for i := range adminIDs {
+		recipients[i] = &adminIDs[i]
+	}
+	return notify(ctx, tx, grant.TenantID, actor.UserID, Alert{
+		Type:       "support.requested",
+		Title:      "Support access requested",
+		Message:    "Platform support is waiting for you to approve or reject access.",
+		EntityType: "support_access",
+		EntityID:   grant.ID,
+	}, recipients...)
 }
 
 // ListOwn returns the requests that the Super Admin made.

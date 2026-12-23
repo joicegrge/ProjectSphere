@@ -93,6 +93,12 @@ export interface TenantQuery extends PageQuery {
 }
 
 /** An organization together with its first administrator. */
+export interface TenantAdmin {
+  id: string;
+  fullName: string;
+  email: string;
+}
+
 export interface RegisterTenantRequest {
   name: string;
   code: string;

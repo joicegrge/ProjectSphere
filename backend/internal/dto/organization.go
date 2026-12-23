@@ -63,6 +63,13 @@ type UpdateUserRequest struct {
 	Phone    string `json:"phone" binding:"max=30"`
 }
 
+// TenantAdminResponse is what a Super Admin sees of an administrator.
+type TenantAdminResponse struct {
+	ID       uuid.UUID `json:"id"`
+	FullName string    `json:"fullName"`
+	Email    string    `json:"email"`
+}
+
 // ResetPasswordRequest sets a new temporary password for a user.
 type ResetPasswordRequest struct {
 	Password string `json:"password" binding:"required"`

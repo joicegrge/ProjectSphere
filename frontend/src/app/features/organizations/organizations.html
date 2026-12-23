@@ -67,6 +67,14 @@
           <button
             class="button button--secondary button--small"
             type="button"
+            [attr.aria-label]="'Reset the administrator password of ' + row.name"
+            (click)="resetTarget.set(row)"
+          >
+            Reset admin password
+          </button>
+          <button
+            class="button button--secondary button--small"
+            type="button"
             [attr.aria-label]="'Deactivate ' + row.name"
             (click)="statusChange.set({ tenant: row, status: 'inactive' })"
           >
@@ -101,6 +109,8 @@
   (closed)="registerOpen.set(false)"
   (registered)="onRegistered()"
 />
+
+<app-reset-admin-password-dialog [organization]="resetTarget()" (closed)="resetTarget.set(null)" />
 
 <app-request-support-dialog
   [organization]="supportTarget()"

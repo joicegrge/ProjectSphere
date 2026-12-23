@@ -118,6 +118,8 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	platform.GET("/tenants", platformPages.ListTenants)
 	platform.POST("/tenants", platformPages.RegisterTenant)
 	platform.PATCH("/tenants/:id/status", platformPages.SetTenantStatus)
+	platform.GET("/tenants/:id/admins", users.ListAdmins)
+	platform.POST("/tenants/:id/admins/:userId/password", users.ResetAdminPassword)
 	platform.GET("/settings", platformPages.GetSettings)
 	platform.PUT("/settings", platformPages.UpdateSettings)
 	platform.GET("/activity", platformPages.Activity)

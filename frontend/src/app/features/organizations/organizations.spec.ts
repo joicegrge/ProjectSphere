@@ -130,4 +130,26 @@ describe('Organizations', () => {
     expect(rows[0].textContent).toContain('Request access');
     expect(rows[1].textContent).not.toContain('Request access');
   });
+
+  it('resets an administrator password', () => {
+    listRequest().flush(page(acme));
+    fixture.detectChanges();
+    element
+      .querySelector<HTMLButtonElement>('[aria-label="Reset the administrator password of Acme"]')!
+      .click();
+    fixture.detectChanges();
+    http
+      .expectOne(`${TENANTS_URL}/acme-id/admins`)
+      .flush([{ id: 'admin-1', fullName: 'Anita', email: 'anita@acme.test' }]);
+    fixture.detectChanges();
+
+    const password = element.querySelector<HTMLInputElement>('#reset-admin-password')!;
+    password.value = 'Temporary-pass-9';
+    password.dispatchEvent(new Event('input'));
+    password.form!.dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne(`${TENANTS_URL}/acme-id/admins/admin-1/password`);
+    expect(request.request.body).toEqual({ password: 'Temporary-pass-9' });
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

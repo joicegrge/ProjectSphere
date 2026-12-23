@@ -192,6 +192,8 @@ network.
 **Passwords and sessions**
 
 - Passwords: at least 8 characters with a letter and a number, stored as bcrypt hashes
+- A forgotten password is reset by the organization's administrator. For an administrator, the Super
+  Admin can set a temporary password, which is recorded in the organization's history
 - Login is limited to 5 attempts per account and 50 per address in 15 minutes
 - Deactivating a user or organization, or changing a password, ends old sessions
 

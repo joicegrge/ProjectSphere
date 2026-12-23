@@ -59,6 +59,7 @@ docs/                    requirements, setup, diagrams
 5. A Super Admin manages tenants but cannot read their business records unless
    support access was explicitly authorized. The tenant then comes from the approved
    request (`SupportService.View`), is time-limited, and every view is recorded.
+   The one exception: a Super Admin may reset the password of an Organization Admin.
 6. Never log or commit passwords, tokens or connection strings.
 
 ## Backend rules

@@ -84,6 +84,14 @@ func (r *UserRepository) Directory(ctx context.Context, tenantID uuid.UUID, sear
 	return query.Order(user.ByFullName(), user.ByID()).Limit(limit).All(ctx)
 }
 
+// ActiveAdmins returns the administrators of the organization who can sign in.
+func (r *UserRepository) ActiveAdmins(ctx context.Context, tenantID uuid.UUID) ([]*ent.User, error) {
+	return r.client.User.Query().
+		Where(user.TenantID(tenantID), user.RoleEQ(domain.RoleOrgAdmin), user.StatusEQ(domain.AccountActive)).
+		Order(ent.Asc(user.FieldFullName)).
+		All(ctx)
+}
+
 // ActiveAdminIDs returns the administrators of the organization who can sign in.
 func (r *UserRepository) ActiveAdminIDs(ctx context.Context, tenantID uuid.UUID) ([]uuid.UUID, error) {
 	return r.client.User.Query().

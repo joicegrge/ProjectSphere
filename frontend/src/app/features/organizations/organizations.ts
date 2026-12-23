@@ -14,6 +14,7 @@ import { StatusBadge } from '../../shared/status-badge/status-badge';
 import { ToastService } from '../../shared/toast/toast.service';
 import { RequestSupportDialog } from '../support-access/request-support-dialog';
 import { RegisterOrganizationDialog } from './register-organization-dialog';
+import { ResetAdminPasswordDialog } from './reset-admin-password-dialog';
 
 /** How long to wait after the last key press before searching. */
 const SEARCH_DELAY_MS = 300;
@@ -31,6 +32,7 @@ const SEARCH_DELAY_MS = 300;
     ConfirmDialog,
     RegisterOrganizationDialog,
     RequestSupportDialog,
+    ResetAdminPasswordDialog,
   ],
   templateUrl: './organizations.html',
 })
@@ -60,6 +62,7 @@ export class Organizations {
   protected readonly statusChange = signal<{ tenant: Tenant; status: AccountStatus } | null>(null);
   protected readonly statusBusy = signal(false);
   protected readonly supportTarget = signal<Tenant | null>(null);
+  protected readonly resetTarget = signal<Tenant | null>(null);
 
   private readonly typing = new Subject<string>();
 

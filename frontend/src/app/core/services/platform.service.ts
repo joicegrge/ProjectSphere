@@ -11,6 +11,7 @@ import {
   PlatformSettings,
   RegisterTenantRequest,
   Tenant,
+  TenantAdmin,
   TenantQuery,
   TenantTotals,
 } from '../models/api.models';
@@ -35,6 +36,16 @@ export class PlatformService {
 
   setTenantStatus(id: string, status: AccountStatus): Observable<Tenant> {
     return this.http.patch<Tenant>(`${this.base}/tenants/${id}/status`, { status });
+  }
+
+  listAdmins(tenantId: string): Observable<TenantAdmin[]> {
+    return this.http.get<TenantAdmin[]>(`${this.base}/tenants/${tenantId}/admins`);
+  }
+
+  resetAdminPassword(tenantId: string, adminId: string, password: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/tenants/${tenantId}/admins/${adminId}/password`, {
+      password,
+    });
   }
 
   getSettings(): Observable<PlatformSettings> {

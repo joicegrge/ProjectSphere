@@ -54,16 +54,16 @@ Nobody can choose or change their organization: the server takes it from the sig
 
 ## Extra features by Joice George
 
-Added beyond the assessment requirements:
-
-- **Own account:** every user can change their password and edit their profile
-- **Password reset:** by the Organization Admin for users, and by the Super Admin for administrators
-- **Login attempt limit** to stop password guessing
-- **Real logout:** the old token stops working after logout, password change or deactivation
-- **Remember me** on the login page
-- **Controlled support access:** approve, reject or revoke, with a time limit and every view recorded
-- **Support access alerts** for the administrator and the Super Admin
-- **Sample users command**, so others can try the application quickly
+| Feature | Asked for in the assessment? |
+|---|---|
+| Change your own password and edit your profile | No, it asks for the current user's profile |
+| Password reset, by the Organization Admin for users and by the Super Admin for administrators | No |
+| Login attempt limit to stop password guessing | No |
+| Real logout: the old token stops working after logout, password change or deactivation | Partly, it asks for login and logout |
+| Remember me on the login page | No |
+| Support access with approve, reject, revoke, a time limit and a record of every view | Partly, it asks for explicit authorization |
+| Alerts about support access for the administrator and the Super Admin | Partly, it asks for in-app notifications |
+| Sample users command, so others can try the application quickly | No |
 
 ## Tech stack
 

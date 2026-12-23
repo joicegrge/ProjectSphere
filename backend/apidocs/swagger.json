@@ -154,126 +154,6 @@
                 }
             }
         },
-        "/auth/2fa/disable": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Switch two-factor sign-in off",
-                "parameters": [
-                    {
-                        "description": "Details",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.TwoFactorDisableRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/2fa/enable": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Switch two-factor sign-in on",
-                "parameters": [
-                    {
-                        "description": "Details",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.TwoFactorEnableRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/2fa/setup": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Set up two-factor sign-in (administrators)",
-                "parameters": [
-                    {
-                        "description": "Current password",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.TwoFactorSetupRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dto.TwoFactorSetupResponse"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
         "/auth/change-password": {
             "post": {
                 "security": [
@@ -460,95 +340,6 @@
                         "description": "OK",
                         "schema": {
                             "$ref": "#/definitions/dto.UserResponse"
-                        }
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/recover": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Reset a forgotten password with a recovery code",
-                "parameters": [
-                    {
-                        "description": "Email, code and new password",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.RecoverRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "No Content"
-                    },
-                    "422": {
-                        "description": "Unprocessable Entity",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    },
-                    "429": {
-                        "description": "Too Many Requests",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/recovery-code": {
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Create my recovery code (administrators)",
-                "parameters": [
-                    {
-                        "description": "Current password",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/dto.RecoveryCodeRequest"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/dto.RecoveryCodeResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/dto.ErrorResponse"
                         }
                     },
                     "422": {
@@ -3669,11 +3460,6 @@
                 "password"
             ],
             "properties": {
-                "code": {
-                    "description": "Needed only when two-factor sign-in is on.",
-                    "type": "string",
-                    "maxLength": 10
-                },
                 "email": {
                     "type": "string",
                     "maxLength": 254,
@@ -4030,47 +3816,6 @@
             "type": "object",
             "properties": {
                 "supportEmail": {
-                    "type": "string"
-                }
-            }
-        },
-        "dto.RecoverRequest": {
-            "type": "object",
-            "required": [
-                "code",
-                "email",
-                "newPassword"
-            ],
-            "properties": {
-                "code": {
-                    "type": "string",
-                    "maxLength": 50
-                },
-                "email": {
-                    "type": "string",
-                    "maxLength": 254
-                },
-                "newPassword": {
-                    "type": "string"
-                }
-            }
-        },
-        "dto.RecoveryCodeRequest": {
-            "type": "object",
-            "required": [
-                "currentPassword"
-            ],
-            "properties": {
-                "currentPassword": {
-                    "type": "string",
-                    "maxLength": 200
-                }
-            }
-        },
-        "dto.RecoveryCodeResponse": {
-            "type": "object",
-            "properties": {
-                "code": {
                     "type": "string"
                 }
             }
@@ -4454,58 +4199,6 @@
                 }
             }
         },
-        "dto.TwoFactorDisableRequest": {
-            "type": "object",
-            "required": [
-                "code",
-                "currentPassword"
-            ],
-            "properties": {
-                "code": {
-                    "type": "string",
-                    "maxLength": 10
-                },
-                "currentPassword": {
-                    "type": "string",
-                    "maxLength": 200
-                }
-            }
-        },
-        "dto.TwoFactorEnableRequest": {
-            "type": "object",
-            "required": [
-                "code"
-            ],
-            "properties": {
-                "code": {
-                    "type": "string",
-                    "maxLength": 10
-                }
-            }
-        },
-        "dto.TwoFactorSetupRequest": {
-            "type": "object",
-            "required": [
-                "currentPassword"
-            ],
-            "properties": {
-                "currentPassword": {
-                    "type": "string",
-                    "maxLength": 200
-                }
-            }
-        },
-        "dto.TwoFactorSetupResponse": {
-            "type": "object",
-            "properties": {
-                "secret": {
-                    "type": "string"
-                },
-                "uri": {
-                    "type": "string"
-                }
-            }
-        },
         "dto.UnreadCountResponse": {
             "type": "object",
             "properties": {
@@ -4702,9 +4395,6 @@
                 },
                 "role": {
                     "$ref": "#/definitions/domain.Role"
-                },
-                "twoFactorEnabled": {
-                    "type": "boolean"
                 }
             }
         }

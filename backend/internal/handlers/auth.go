@@ -42,7 +42,6 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	session, err := h.auth.Login(c.Request.Context(), services.LoginInput{
 		Email:      request.Email,
 		Password:   request.Password,
-		Code:       request.Code,
 		RememberMe: request.RememberMe,
 		IPAddress:  c.ClientIP(),
 	})
@@ -104,8 +103,6 @@ func toUserResponse(profile services.Profile) dto.UserResponse {
 		JobTitle:    user.JobTitle,
 		Phone:       user.Phone,
 		Permissions: profile.Permissions,
-
-		TwoFactorEnabled: user.TotpEnabled,
 	}
 	if tenant := user.Edges.Tenant; tenant != nil {
 		summary := toOrganizationSummary(tenant)

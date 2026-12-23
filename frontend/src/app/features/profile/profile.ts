@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -72,91 +72,6 @@ export class Profile {
       validators: [Validators.required, sameAsNewPassword],
     }),
   });
-
-  // --- Recovery code, for administrators only ---
-  protected readonly canRecover = computed(() => {
-    const role = this.user()?.role;
-    return role === 'org_admin' || role === 'super_admin';
-  });
-  protected readonly creatingCode = signal(false);
-  protected readonly codeError = signal('');
-  /** The new code. It is only kept while this page is open. */
-  protected readonly recoveryCode = signal('');
-  protected readonly codeForm = new FormGroup({
-    currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),
-  });
-
-  protected codeMessage(): string {
-    return controlError(this.codeForm.controls.currentPassword);
-  }
-
-  protected createCode(): void {
-    if (this.creatingCode()) {
-      return;
-    }
-    if (this.codeForm.invalid) {
-      this.codeForm.markAllAsTouched();
-      return;
-    }
-
-    this.creatingCode.set(true);
-    this.codeError.set('');
-    this.account.createRecoveryCode(this.codeForm.getRawValue().currentPassword).subscribe({
-      next: ({ code }) => {
-        this.creatingCode.set(false);
-        this.codeForm.reset();
-        this.recoveryCode.set(code);
-      },
-      error: (error: ApiError) => {
-        this.creatingCode.set(false);
-        this.codeError.set(applyServerErrors(this.codeForm, error));
-      },
-    });
-  }
-
-  // --- Two-factor sign-in ---
-  protected readonly twoFactorOn = computed(() => !!this.user()?.twoFactorEnabled);
-  /** The key for the authenticator app, while the setup is open. */
-  protected readonly setup = signal<{ secret: string; uri: string } | null>(null);
-  protected readonly savingTwoFactor = signal(false);
-  protected readonly twoFactorError = signal('');
-  protected readonly twoFactorForm = new FormGroup({
-    currentPassword: new FormControl('', { nonNullable: true }),
-    code: new FormControl('', { nonNullable: true }),
-  });
-
-  protected twoFactorMessage(name: 'currentPassword' | 'code'): string {
-    return controlError(this.twoFactorForm.controls[name]);
-  }
-
-  /** One button: it turns it off, confirms the setup, or starts the setup. */
-  protected submitTwoFactor(): void {
-    if (this.savingTwoFactor()) {
-      return;
-    }
-    this.savingTwoFactor.set(true);
-    this.twoFactorError.set('');
-    const { currentPassword, code } = this.twoFactorForm.getRawValue();
-    const failed = (error: ApiError) => {
-      this.savingTwoFactor.set(false);
-      this.twoFactorError.set(applyServerErrors(this.twoFactorForm, error));
-    };
-
-    if (this.twoFactorOn()) {
-      this.account.disableTwoFactor(currentPassword, code).subscribe({ error: failed });
-    } else if (this.setup()) {
-      this.account.enableTwoFactor(code).subscribe({ error: failed });
-    } else {
-      this.account.setupTwoFactor(currentPassword).subscribe({
-        next: (setup) => {
-          this.savingTwoFactor.set(false);
-          this.twoFactorForm.reset();
-          this.setup.set(setup);
-        },
-        error: failed,
-      });
-    }
-  }
 
   constructor() {
     // Fill the form once the user is known. Saving updates the user, which is a

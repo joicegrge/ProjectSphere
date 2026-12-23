@@ -91,48 +91,6 @@ func (r *UserRepository) ActiveAdminIDs(ctx context.Context, tenantID uuid.UUID)
 		IDs(ctx)
 }
 
-// SetRecoveryCode stores the hash of the user's own recovery code, replacing an older one.
-func (r *UserRepository) SetRecoveryCode(ctx context.Context, id uuid.UUID, hash string) error {
-	return r.client.User.UpdateOneID(id).SetRecoveryCodeHash(hash).Exec(ctx)
-}
-
-// UseRecoveryCode sets the new password, removes the code and ends every session. The
-// condition on the old hash makes sure that a code works only once, even when two
-// requests arrive together. It reports whether this request was the one.
-func (r *UserRepository) UseRecoveryCode(ctx context.Context, id uuid.UUID, codeHash, passwordHash string) (bool, error) {
-	changed, err := r.client.User.Update().
-		Where(user.ID(id), user.RecoveryCodeHash(codeHash)).
-		SetPasswordHash(passwordHash).ClearRecoveryCodeHash().AddTokenVersion(1).
-		SetTotpEnabled(false).ClearTotpSecret().
-		Save(ctx)
-	return changed == 1, err
-}
-
-// SetTOTPSecret stores a new, not yet confirmed, two-factor secret.
-func (r *UserRepository) SetTOTPSecret(ctx context.Context, id uuid.UUID, sealed string) error {
-	return r.client.User.UpdateOneID(id).SetTotpSecret(sealed).SetTotpEnabled(false).Exec(ctx)
-}
-
-// EnableTOTP switches two-factor sign-in on and ends every session.
-func (r *UserRepository) EnableTOTP(ctx context.Context, id uuid.UUID) error {
-	return r.client.User.UpdateOneID(id).SetTotpEnabled(true).AddTokenVersion(1).Exec(ctx)
-}
-
-// DisableTOTP switches two-factor sign-in off, forgets the secret and ends every session.
-func (r *UserRepository) DisableTOTP(ctx context.Context, id uuid.UUID) error {
-	return r.client.User.UpdateOneID(id).
-		SetTotpEnabled(false).ClearTotpSecret().AddTokenVersion(1).Exec(ctx)
-}
-
-// UseTOTPStep marks a code as used. It reports false for a code that was used before.
-func (r *UserRepository) UseTOTPStep(ctx context.Context, id uuid.UUID, step int64) (bool, error) {
-	changed, err := r.client.User.Update().
-		Where(user.ID(id), user.TotpLastStepLT(step)).
-		SetTotpLastStep(step).
-		Save(ctx)
-	return changed == 1, err
-}
-
 // FindInTenant loads a user only if they belong to the organization.
 func (r *UserRepository) FindInTenant(ctx context.Context, tenantID, id uuid.UUID) (*ent.User, error) {
 	return r.client.User.Query().Where(user.ID(id), user.TenantID(tenantID)).Only(ctx)
@@ -174,7 +132,6 @@ func (r *UserRepository) SetPasswordInTenant(ctx context.Context, tenantID, id u
 	count, err := r.client.User.Update().
 		Where(user.ID(id), user.TenantID(tenantID)).
 		SetPasswordHash(hash).
-		SetTotpEnabled(false).ClearTotpSecret().
 		AddTokenVersion(1).
 		Save(ctx)
 	return count > 0, err

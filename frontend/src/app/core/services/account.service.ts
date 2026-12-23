@@ -21,42 +21,6 @@ export class AccountService {
       .pipe(tap((user) => this.session.setUser(user)));
   }
 
-  /** For administrators. The code is shown once and cannot be asked for again. */
-  createRecoveryCode(currentPassword: string): Observable<{ code: string }> {
-    return this.http.post<{ code: string }>('/api/v1/auth/recovery-code', { currentPassword });
-  }
-
-  /** Two-factor sign-in: get the key for the authenticator app. */
-  setupTwoFactor(currentPassword: string): Observable<{ secret: string; uri: string }> {
-    return this.http.post<{ secret: string; uri: string }>('/api/v1/auth/2fa/setup', {
-      currentPassword,
-    });
-  }
-
-  /** Switching it on or off ends every session, so the user signs in again. */
-  enableTwoFactor(code: string): Observable<void> {
-    return this.signInAgain(
-      this.http.post<void>('/api/v1/auth/2fa/enable', { code }),
-      'Two-factor sign-in is on. Please sign in with your code.',
-    );
-  }
-
-  disableTwoFactor(currentPassword: string, code: string): Observable<void> {
-    return this.signInAgain(
-      this.http.post<void>('/api/v1/auth/2fa/disable', { currentPassword, code }),
-      'Two-factor sign-in is off. Please sign in again.',
-    );
-  }
-
-  private signInAgain(request: Observable<void>, notice: string): Observable<void> {
-    return request.pipe(
-      tap(() => {
-        this.session.end(notice);
-        void this.router.navigateByUrl('/login');
-      }),
-    );
-  }
-
   /**
    * Replaces the password. The server ends every session, including this one, so the
    * browser forgets it too and the user signs in again with the new password.

@@ -18,14 +18,12 @@ type AccountService struct {
 	store *repositories.Store
 	// A stolen token must not make it possible to guess the current password.
 	attempts *security.AttemptLimiter
-	secrets  *security.SecretBox
 }
 
 // NewAccountService creates the service.
-func NewAccountService(store *repositories.Store, secrets *security.SecretBox) *AccountService {
+func NewAccountService(store *repositories.Store) *AccountService {
 	return &AccountService{
 		store:    store,
-		secrets:  secrets,
 		attempts: security.NewAttemptLimiter(maxAttemptsPerAccount, attemptWindow),
 	}
 }

@@ -36,16 +36,12 @@ type AuthService struct {
 	accountLimit  *security.AttemptLimiter
 	addressLimit  *security.AttemptLimiter
 	unknownUserPW string // hash that is checked when the email does not exist
-	// Six digits can be guessed, so wrong codes are counted for each user.
-	codeLimit *security.AttemptLimiter
-	secrets   *security.SecretBox
 }
 
 // LoginInput is the data needed to log in.
 type LoginInput struct {
 	Email      string
 	Password   string
-	Code       string // second factor, empty on the first step
 	RememberMe bool
 	IPAddress  string
 }
@@ -64,7 +60,7 @@ type Profile struct {
 }
 
 // NewAuthService creates the service.
-func NewAuthService(store *repositories.Store, tokens *security.TokenManager, settings *SettingsService, secrets *security.SecretBox) (*AuthService, error) {
+func NewAuthService(store *repositories.Store, tokens *security.TokenManager, settings *SettingsService) (*AuthService, error) {
 	unknownUserPW, err := security.HashPassword("no user has this password")
 	if err != nil {
 		return nil, err
@@ -76,8 +72,6 @@ func NewAuthService(store *repositories.Store, tokens *security.TokenManager, se
 		accountLimit:  security.NewAttemptLimiter(maxAttemptsPerAccount, attemptWindow),
 		addressLimit:  security.NewAttemptLimiter(maxAttemptsPerIP, attemptWindow),
 		unknownUserPW: unknownUserPW,
-		codeLimit:     security.NewAttemptLimiter(maxAttemptsPerAccount, attemptWindow),
-		secrets:       secrets,
 	}, nil
 }
 
@@ -121,12 +115,6 @@ func (s *AuthService) Login(ctx context.Context, input LoginInput) (*Session, er
 	if !canSignIn(user) {
 		return nil, apperror.New(http.StatusForbidden, "account_inactive",
 			"Your account or organization is inactive. Please contact your administrator.")
-	}
-
-	if user.TotpEnabled {
-		if err := s.checkSecondFactor(ctx, user, input); err != nil {
-			return nil, err
-		}
 	}
 
 	// 4. Create the token and load the profile.
@@ -230,34 +218,6 @@ func (s *AuthService) profileOf(ctx context.Context, user *ent.User) (*Profile, 
 		profile.Permissions = permissions
 	}
 	return profile, nil
-}
-
-// checkSecondFactor asks for, and checks, the code of the authenticator app. It runs
-// only after the password was right.
-func (s *AuthService) checkSecondFactor(ctx context.Context, user *ent.User, input LoginInput) error {
-	if input.Code == "" {
-		return apperror.New(http.StatusUnauthorized, "two_factor_required",
-			"Enter the 6-digit code from your authenticator app.")
-	}
-	key := user.ID.String()
-	if !s.codeLimit.Take(key) {
-		return apperror.New(http.StatusTooManyRequests, "too_many_attempts",
-			"Too many attempts. Please wait 15 minutes and try again.")
-	}
-
-	ok, err := useCode(ctx, s.store, s.secrets, user, input.Code)
-	if err != nil {
-		return err
-	}
-	if !ok {
-		if err := s.store.Audit.Record(ctx, loginEntry(user, "auth.login_failed", input.IPAddress)); err != nil {
-			return fmt.Errorf("record failed login: %w", err)
-		}
-		return apperror.New(http.StatusUnauthorized, "two_factor_invalid",
-			"That code is not right or was already used. Wait for the next one.")
-	}
-	s.codeLimit.Reset(key)
-	return nil
 }
 
 // canSignIn reports whether the user, and their organization, are active.

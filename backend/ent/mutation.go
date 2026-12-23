@@ -9596,32 +9596,27 @@ func (m *TenantMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *uuid.UUID
-	created_at         *time.Time
-	updated_at         *time.Time
-	full_name          *string
-	email              *string
-	password_hash      *string
-	role               *domain.Role
-	status             *domain.AccountStatus
-	job_title          *string
-	phone              *string
-	token_version      *int
-	addtoken_version   *int
-	last_login_at      *time.Time
-	recovery_code_hash *string
-	totp_secret        *string
-	totp_enabled       *bool
-	totp_last_step     *int64
-	addtotp_last_step  *int64
-	clearedFields      map[string]struct{}
-	tenant             *uuid.UUID
-	clearedtenant      bool
-	done               bool
-	oldValue           func(context.Context) (*User, error)
-	predicates         []predicate.User
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	created_at       *time.Time
+	updated_at       *time.Time
+	full_name        *string
+	email            *string
+	password_hash    *string
+	role             *domain.Role
+	status           *domain.AccountStatus
+	job_title        *string
+	phone            *string
+	token_version    *int
+	addtoken_version *int
+	last_login_at    *time.Time
+	clearedFields    map[string]struct{}
+	tenant           *uuid.UUID
+	clearedtenant    bool
+	done             bool
+	oldValue         func(context.Context) (*User, error)
+	predicates       []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -10206,196 +10201,6 @@ func (m *UserMutation) ResetLastLoginAt() {
 	delete(m.clearedFields, user.FieldLastLoginAt)
 }
 
-// SetRecoveryCodeHash sets the "recovery_code_hash" field.
-func (m *UserMutation) SetRecoveryCodeHash(s string) {
-	m.recovery_code_hash = &s
-}
-
-// RecoveryCodeHash returns the value of the "recovery_code_hash" field in the mutation.
-func (m *UserMutation) RecoveryCodeHash() (r string, exists bool) {
-	v := m.recovery_code_hash
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRecoveryCodeHash returns the old "recovery_code_hash" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldRecoveryCodeHash(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRecoveryCodeHash is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRecoveryCodeHash requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRecoveryCodeHash: %w", err)
-	}
-	return oldValue.RecoveryCodeHash, nil
-}
-
-// ClearRecoveryCodeHash clears the value of the "recovery_code_hash" field.
-func (m *UserMutation) ClearRecoveryCodeHash() {
-	m.recovery_code_hash = nil
-	m.clearedFields[user.FieldRecoveryCodeHash] = struct{}{}
-}
-
-// RecoveryCodeHashCleared returns if the "recovery_code_hash" field was cleared in this mutation.
-func (m *UserMutation) RecoveryCodeHashCleared() bool {
-	_, ok := m.clearedFields[user.FieldRecoveryCodeHash]
-	return ok
-}
-
-// ResetRecoveryCodeHash resets all changes to the "recovery_code_hash" field.
-func (m *UserMutation) ResetRecoveryCodeHash() {
-	m.recovery_code_hash = nil
-	delete(m.clearedFields, user.FieldRecoveryCodeHash)
-}
-
-// SetTotpSecret sets the "totp_secret" field.
-func (m *UserMutation) SetTotpSecret(s string) {
-	m.totp_secret = &s
-}
-
-// TotpSecret returns the value of the "totp_secret" field in the mutation.
-func (m *UserMutation) TotpSecret() (r string, exists bool) {
-	v := m.totp_secret
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotpSecret returns the old "totp_secret" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldTotpSecret(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotpSecret is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotpSecret requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotpSecret: %w", err)
-	}
-	return oldValue.TotpSecret, nil
-}
-
-// ClearTotpSecret clears the value of the "totp_secret" field.
-func (m *UserMutation) ClearTotpSecret() {
-	m.totp_secret = nil
-	m.clearedFields[user.FieldTotpSecret] = struct{}{}
-}
-
-// TotpSecretCleared returns if the "totp_secret" field was cleared in this mutation.
-func (m *UserMutation) TotpSecretCleared() bool {
-	_, ok := m.clearedFields[user.FieldTotpSecret]
-	return ok
-}
-
-// ResetTotpSecret resets all changes to the "totp_secret" field.
-func (m *UserMutation) ResetTotpSecret() {
-	m.totp_secret = nil
-	delete(m.clearedFields, user.FieldTotpSecret)
-}
-
-// SetTotpEnabled sets the "totp_enabled" field.
-func (m *UserMutation) SetTotpEnabled(b bool) {
-	m.totp_enabled = &b
-}
-
-// TotpEnabled returns the value of the "totp_enabled" field in the mutation.
-func (m *UserMutation) TotpEnabled() (r bool, exists bool) {
-	v := m.totp_enabled
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotpEnabled returns the old "totp_enabled" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldTotpEnabled(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotpEnabled is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotpEnabled requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotpEnabled: %w", err)
-	}
-	return oldValue.TotpEnabled, nil
-}
-
-// ResetTotpEnabled resets all changes to the "totp_enabled" field.
-func (m *UserMutation) ResetTotpEnabled() {
-	m.totp_enabled = nil
-}
-
-// SetTotpLastStep sets the "totp_last_step" field.
-func (m *UserMutation) SetTotpLastStep(i int64) {
-	m.totp_last_step = &i
-	m.addtotp_last_step = nil
-}
-
-// TotpLastStep returns the value of the "totp_last_step" field in the mutation.
-func (m *UserMutation) TotpLastStep() (r int64, exists bool) {
-	v := m.totp_last_step
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotpLastStep returns the old "totp_last_step" field's value of the User entity.
-// If the User object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *UserMutation) OldTotpLastStep(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotpLastStep is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotpLastStep requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotpLastStep: %w", err)
-	}
-	return oldValue.TotpLastStep, nil
-}
-
-// AddTotpLastStep adds i to the "totp_last_step" field.
-func (m *UserMutation) AddTotpLastStep(i int64) {
-	if m.addtotp_last_step != nil {
-		*m.addtotp_last_step += i
-	} else {
-		m.addtotp_last_step = &i
-	}
-}
-
-// AddedTotpLastStep returns the value that was added to the "totp_last_step" field in this mutation.
-func (m *UserMutation) AddedTotpLastStep() (r int64, exists bool) {
-	v := m.addtotp_last_step
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTotpLastStep resets all changes to the "totp_last_step" field.
-func (m *UserMutation) ResetTotpLastStep() {
-	m.totp_last_step = nil
-	m.addtotp_last_step = nil
-}
-
 // ClearTenant clears the "tenant" edge to the Tenant entity.
 func (m *UserMutation) ClearTenant() {
 	m.clearedtenant = true
@@ -10457,7 +10262,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -10494,18 +10299,6 @@ func (m *UserMutation) Fields() []string {
 	if m.last_login_at != nil {
 		fields = append(fields, user.FieldLastLoginAt)
 	}
-	if m.recovery_code_hash != nil {
-		fields = append(fields, user.FieldRecoveryCodeHash)
-	}
-	if m.totp_secret != nil {
-		fields = append(fields, user.FieldTotpSecret)
-	}
-	if m.totp_enabled != nil {
-		fields = append(fields, user.FieldTotpEnabled)
-	}
-	if m.totp_last_step != nil {
-		fields = append(fields, user.FieldTotpLastStep)
-	}
 	return fields
 }
 
@@ -10538,14 +10331,6 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.TokenVersion()
 	case user.FieldLastLoginAt:
 		return m.LastLoginAt()
-	case user.FieldRecoveryCodeHash:
-		return m.RecoveryCodeHash()
-	case user.FieldTotpSecret:
-		return m.TotpSecret()
-	case user.FieldTotpEnabled:
-		return m.TotpEnabled()
-	case user.FieldTotpLastStep:
-		return m.TotpLastStep()
 	}
 	return nil, false
 }
@@ -10579,14 +10364,6 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTokenVersion(ctx)
 	case user.FieldLastLoginAt:
 		return m.OldLastLoginAt(ctx)
-	case user.FieldRecoveryCodeHash:
-		return m.OldRecoveryCodeHash(ctx)
-	case user.FieldTotpSecret:
-		return m.OldTotpSecret(ctx)
-	case user.FieldTotpEnabled:
-		return m.OldTotpEnabled(ctx)
-	case user.FieldTotpLastStep:
-		return m.OldTotpLastStep(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -10680,34 +10457,6 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastLoginAt(v)
 		return nil
-	case user.FieldRecoveryCodeHash:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRecoveryCodeHash(v)
-		return nil
-	case user.FieldTotpSecret:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotpSecret(v)
-		return nil
-	case user.FieldTotpEnabled:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotpEnabled(v)
-		return nil
-	case user.FieldTotpLastStep:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotpLastStep(v)
-		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
 }
@@ -10719,9 +10468,6 @@ func (m *UserMutation) AddedFields() []string {
 	if m.addtoken_version != nil {
 		fields = append(fields, user.FieldTokenVersion)
 	}
-	if m.addtotp_last_step != nil {
-		fields = append(fields, user.FieldTotpLastStep)
-	}
 	return fields
 }
 
@@ -10732,8 +10478,6 @@ func (m *UserMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case user.FieldTokenVersion:
 		return m.AddedTokenVersion()
-	case user.FieldTotpLastStep:
-		return m.AddedTotpLastStep()
 	}
 	return nil, false
 }
@@ -10750,13 +10494,6 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTokenVersion(v)
 		return nil
-	case user.FieldTotpLastStep:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTotpLastStep(v)
-		return nil
 	}
 	return fmt.Errorf("unknown User numeric field %s", name)
 }
@@ -10770,12 +10507,6 @@ func (m *UserMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(user.FieldLastLoginAt) {
 		fields = append(fields, user.FieldLastLoginAt)
-	}
-	if m.FieldCleared(user.FieldRecoveryCodeHash) {
-		fields = append(fields, user.FieldRecoveryCodeHash)
-	}
-	if m.FieldCleared(user.FieldTotpSecret) {
-		fields = append(fields, user.FieldTotpSecret)
 	}
 	return fields
 }
@@ -10796,12 +10527,6 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldLastLoginAt:
 		m.ClearLastLoginAt()
-		return nil
-	case user.FieldRecoveryCodeHash:
-		m.ClearRecoveryCodeHash()
-		return nil
-	case user.FieldTotpSecret:
-		m.ClearTotpSecret()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -10846,18 +10571,6 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldLastLoginAt:
 		m.ResetLastLoginAt()
-		return nil
-	case user.FieldRecoveryCodeHash:
-		m.ResetRecoveryCodeHash()
-		return nil
-	case user.FieldTotpSecret:
-		m.ResetTotpSecret()
-		return nil
-	case user.FieldTotpEnabled:
-		m.ResetTotpEnabled()
-		return nil
-	case user.FieldTotpLastStep:
-		m.ResetTotpLastStep()
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)

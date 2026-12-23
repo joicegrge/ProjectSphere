@@ -68,19 +68,6 @@
         </div>
       </app-form-field>
 
-      @if (needsCode()) {
-        <app-form-field label="6-digit code" for="code">
-          <input
-            class="field__input"
-            id="code"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            formControlName="code"
-          />
-        </app-form-field>
-      }
-
       <div class="card__row">
         <label class="checkbox">
           <input type="checkbox" formControlName="rememberMe" />
@@ -101,8 +88,6 @@
         @if (helpVisible()) {
           <p class="alert alert--info">
             Please ask your organization's administrator to reset your password.
-            <br />Are you the administrator?
-            <a class="link" routerLink="/recover">Use your recovery code</a>.
           </p>
         }
       </div>

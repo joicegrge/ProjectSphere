@@ -24,13 +24,6 @@ export const routes: Routes = [
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
   },
 
-  {
-    path: 'recover',
-    title: 'Reset password | ProjectSphere',
-    canActivate: [guestGuard],
-    loadComponent: () => import('./features/recover/recover').then((m) => m.Recover),
-  },
-
   // Platform area: only the Super Admin. The guard protects all child pages.
   {
     path: 'platform',

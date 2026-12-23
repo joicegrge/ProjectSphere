@@ -159,62 +159,6 @@ func (_c *UserCreate) SetNillableLastLoginAt(v *time.Time) *UserCreate {
 	return _c
 }
 
-// SetRecoveryCodeHash sets the "recovery_code_hash" field.
-func (_c *UserCreate) SetRecoveryCodeHash(v string) *UserCreate {
-	_c.mutation.SetRecoveryCodeHash(v)
-	return _c
-}
-
-// SetNillableRecoveryCodeHash sets the "recovery_code_hash" field if the given value is not nil.
-func (_c *UserCreate) SetNillableRecoveryCodeHash(v *string) *UserCreate {
-	if v != nil {
-		_c.SetRecoveryCodeHash(*v)
-	}
-	return _c
-}
-
-// SetTotpSecret sets the "totp_secret" field.
-func (_c *UserCreate) SetTotpSecret(v string) *UserCreate {
-	_c.mutation.SetTotpSecret(v)
-	return _c
-}
-
-// SetNillableTotpSecret sets the "totp_secret" field if the given value is not nil.
-func (_c *UserCreate) SetNillableTotpSecret(v *string) *UserCreate {
-	if v != nil {
-		_c.SetTotpSecret(*v)
-	}
-	return _c
-}
-
-// SetTotpEnabled sets the "totp_enabled" field.
-func (_c *UserCreate) SetTotpEnabled(v bool) *UserCreate {
-	_c.mutation.SetTotpEnabled(v)
-	return _c
-}
-
-// SetNillableTotpEnabled sets the "totp_enabled" field if the given value is not nil.
-func (_c *UserCreate) SetNillableTotpEnabled(v *bool) *UserCreate {
-	if v != nil {
-		_c.SetTotpEnabled(*v)
-	}
-	return _c
-}
-
-// SetTotpLastStep sets the "totp_last_step" field.
-func (_c *UserCreate) SetTotpLastStep(v int64) *UserCreate {
-	_c.mutation.SetTotpLastStep(v)
-	return _c
-}
-
-// SetNillableTotpLastStep sets the "totp_last_step" field if the given value is not nil.
-func (_c *UserCreate) SetNillableTotpLastStep(v *int64) *UserCreate {
-	if v != nil {
-		_c.SetTotpLastStep(*v)
-	}
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *UserCreate) SetID(v uuid.UUID) *UserCreate {
 	_c.mutation.SetID(v)
@@ -293,14 +237,6 @@ func (_c *UserCreate) defaults() {
 		v := user.DefaultTokenVersion
 		_c.mutation.SetTokenVersion(v)
 	}
-	if _, ok := _c.mutation.TotpEnabled(); !ok {
-		v := user.DefaultTotpEnabled
-		_c.mutation.SetTotpEnabled(v)
-	}
-	if _, ok := _c.mutation.TotpLastStep(); !ok {
-		v := user.DefaultTotpLastStep
-		_c.mutation.SetTotpLastStep(v)
-	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := user.DefaultID()
 		_c.mutation.SetID(v)
@@ -373,12 +309,6 @@ func (_c *UserCreate) check() error {
 	}
 	if _, ok := _c.mutation.TokenVersion(); !ok {
 		return &ValidationError{Name: "token_version", err: errors.New(`ent: missing required field "User.token_version"`)}
-	}
-	if _, ok := _c.mutation.TotpEnabled(); !ok {
-		return &ValidationError{Name: "totp_enabled", err: errors.New(`ent: missing required field "User.totp_enabled"`)}
-	}
-	if _, ok := _c.mutation.TotpLastStep(); !ok {
-		return &ValidationError{Name: "totp_last_step", err: errors.New(`ent: missing required field "User.totp_last_step"`)}
 	}
 	return nil
 }
@@ -458,22 +388,6 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastLoginAt(); ok {
 		_spec.SetField(user.FieldLastLoginAt, field.TypeTime, value)
 		_node.LastLoginAt = &value
-	}
-	if value, ok := _c.mutation.RecoveryCodeHash(); ok {
-		_spec.SetField(user.FieldRecoveryCodeHash, field.TypeString, value)
-		_node.RecoveryCodeHash = &value
-	}
-	if value, ok := _c.mutation.TotpSecret(); ok {
-		_spec.SetField(user.FieldTotpSecret, field.TypeString, value)
-		_node.TotpSecret = &value
-	}
-	if value, ok := _c.mutation.TotpEnabled(); ok {
-		_spec.SetField(user.FieldTotpEnabled, field.TypeBool, value)
-		_node.TotpEnabled = value
-	}
-	if value, ok := _c.mutation.TotpLastStep(); ok {
-		_spec.SetField(user.FieldTotpLastStep, field.TypeInt64, value)
-		_node.TotpLastStep = value
 	}
 	if nodes := _c.mutation.TenantIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -86,6 +86,6 @@ only when the feature works and was tested.
 - [x] Application architecture diagram
 - [x] Complete API documentation
 - [x] Test results and screenshots of every module
-- [ ] Demo video, 5 to 10 minutes
+- [x] Demo video, 5 to 10 minutes
 - [x] Complete README
 - [ ] Submitted within 3 days of the start time

@@ -504,7 +504,7 @@ Select a role to see its screens.
 | Database ER diagram and migrations | Done | [docs/er-diagram.md](docs/er-diagram.md), `backend/migrations` |
 | Application architecture diagram | Done | [Architecture](#application-architecture-diagram) |
 | Screenshots of every module | Done | [Screenshots](#screenshots) |
-| Demo video (5 to 10 minutes) | Pending | |
+| Demo video (5 to 10 minutes) | Done | Submitted with the project |
 
 ## Documentation
 

@@ -159,6 +159,20 @@ func (_c *UserCreate) SetNillableLastLoginAt(v *time.Time) *UserCreate {
 	return _c
 }
 
+// SetRecoveryCodeHash sets the "recovery_code_hash" field.
+func (_c *UserCreate) SetRecoveryCodeHash(v string) *UserCreate {
+	_c.mutation.SetRecoveryCodeHash(v)
+	return _c
+}
+
+// SetNillableRecoveryCodeHash sets the "recovery_code_hash" field if the given value is not nil.
+func (_c *UserCreate) SetNillableRecoveryCodeHash(v *string) *UserCreate {
+	if v != nil {
+		_c.SetRecoveryCodeHash(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *UserCreate) SetID(v uuid.UUID) *UserCreate {
 	_c.mutation.SetID(v)
@@ -388,6 +402,10 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LastLoginAt(); ok {
 		_spec.SetField(user.FieldLastLoginAt, field.TypeTime, value)
 		_node.LastLoginAt = &value
+	}
+	if value, ok := _c.mutation.RecoveryCodeHash(); ok {
+		_spec.SetField(user.FieldRecoveryCodeHash, field.TypeString, value)
+		_node.RecoveryCodeHash = &value
 	}
 	if nodes := _c.mutation.TenantIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

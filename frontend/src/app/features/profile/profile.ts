@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -72,6 +72,47 @@ export class Profile {
       validators: [Validators.required, sameAsNewPassword],
     }),
   });
+
+  // --- Recovery code, for administrators only ---
+  protected readonly canRecover = computed(() => {
+    const role = this.user()?.role;
+    return role === 'org_admin' || role === 'super_admin';
+  });
+  protected readonly creatingCode = signal(false);
+  protected readonly codeError = signal('');
+  /** The new code. It is only kept while this page is open. */
+  protected readonly recoveryCode = signal('');
+  protected readonly codeForm = new FormGroup({
+    currentPassword: new FormControl('', { nonNullable: true, validators: Validators.required }),
+  });
+
+  protected codeMessage(): string {
+    return controlError(this.codeForm.controls.currentPassword);
+  }
+
+  protected createCode(): void {
+    if (this.creatingCode()) {
+      return;
+    }
+    if (this.codeForm.invalid) {
+      this.codeForm.markAllAsTouched();
+      return;
+    }
+
+    this.creatingCode.set(true);
+    this.codeError.set('');
+    this.account.createRecoveryCode(this.codeForm.getRawValue().currentPassword).subscribe({
+      next: ({ code }) => {
+        this.creatingCode.set(false);
+        this.codeForm.reset();
+        this.recoveryCode.set(code);
+      },
+      error: (error: ApiError) => {
+        this.creatingCode.set(false);
+        this.codeError.set(applyServerErrors(this.codeForm, error));
+      },
+    });
+  }
 
   constructor() {
     // Fill the form once the user is known. Saving updates the user, which is a

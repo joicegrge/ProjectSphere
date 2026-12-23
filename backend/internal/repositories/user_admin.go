@@ -91,6 +91,22 @@ func (r *UserRepository) ActiveAdminIDs(ctx context.Context, tenantID uuid.UUID)
 		IDs(ctx)
 }
 
+// SetRecoveryCode stores the hash of the user's own recovery code, replacing an older one.
+func (r *UserRepository) SetRecoveryCode(ctx context.Context, id uuid.UUID, hash string) error {
+	return r.client.User.UpdateOneID(id).SetRecoveryCodeHash(hash).Exec(ctx)
+}
+
+// UseRecoveryCode sets the new password, removes the code and ends every session. The
+// condition on the old hash makes sure that a code works only once, even when two
+// requests arrive together. It reports whether this request was the one.
+func (r *UserRepository) UseRecoveryCode(ctx context.Context, id uuid.UUID, codeHash, passwordHash string) (bool, error) {
+	changed, err := r.client.User.Update().
+		Where(user.ID(id), user.RecoveryCodeHash(codeHash)).
+		SetPasswordHash(passwordHash).ClearRecoveryCodeHash().AddTokenVersion(1).
+		Save(ctx)
+	return changed == 1, err
+}
+
 // FindInTenant loads a user only if they belong to the organization.
 func (r *UserRepository) FindInTenant(ctx context.Context, tenantID, id uuid.UUID) (*ent.User, error) {
 	return r.client.User.Query().Where(user.ID(id), user.TenantID(tenantID)).Only(ctx)

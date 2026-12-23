@@ -97,6 +97,7 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	api.GET("/health", health.Live)
 	api.GET("/health/ready", health.Ready)
 	api.POST("/auth/login", auth.Login)
+	api.POST("/auth/recover", account.Recover)
 	api.GET("/public/info", platformPages.PublicInfo)
 
 	// Everything registered on "protected" needs a valid token.
@@ -104,6 +105,8 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	protected.POST("/auth/logout", auth.Logout)
 	protected.GET("/auth/me", auth.Me)
 	protected.PUT("/auth/me", account.UpdateMe)
+	protected.POST("/auth/recovery-code",
+		middleware.RequireRole(domain.RoleSuperAdmin, domain.RoleOrgAdmin), account.CreateRecoveryCode)
 	protected.POST("/auth/change-password", account.ChangePassword)
 
 	// Alerts belong to one person, so the Super Admin has them too.

@@ -174,6 +174,26 @@ func (_u *UserUpdate) ClearLastLoginAt() *UserUpdate {
 	return _u
 }
 
+// SetRecoveryCodeHash sets the "recovery_code_hash" field.
+func (_u *UserUpdate) SetRecoveryCodeHash(v string) *UserUpdate {
+	_u.mutation.SetRecoveryCodeHash(v)
+	return _u
+}
+
+// SetNillableRecoveryCodeHash sets the "recovery_code_hash" field if the given value is not nil.
+func (_u *UserUpdate) SetNillableRecoveryCodeHash(v *string) *UserUpdate {
+	if v != nil {
+		_u.SetRecoveryCodeHash(*v)
+	}
+	return _u
+}
+
+// ClearRecoveryCodeHash clears the value of the "recovery_code_hash" field.
+func (_u *UserUpdate) ClearRecoveryCodeHash() *UserUpdate {
+	_u.mutation.ClearRecoveryCodeHash()
+	return _u
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdate) Mutation() *UserMutation {
 	return _u.mutation
@@ -302,6 +322,12 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.LastLoginAtCleared() {
 		_spec.ClearField(user.FieldLastLoginAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RecoveryCodeHash(); ok {
+		_spec.SetField(user.FieldRecoveryCodeHash, field.TypeString, value)
+	}
+	if _u.mutation.RecoveryCodeHashCleared() {
+		_spec.ClearField(user.FieldRecoveryCodeHash, field.TypeString)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -468,6 +494,26 @@ func (_u *UserUpdateOne) ClearLastLoginAt() *UserUpdateOne {
 	return _u
 }
 
+// SetRecoveryCodeHash sets the "recovery_code_hash" field.
+func (_u *UserUpdateOne) SetRecoveryCodeHash(v string) *UserUpdateOne {
+	_u.mutation.SetRecoveryCodeHash(v)
+	return _u
+}
+
+// SetNillableRecoveryCodeHash sets the "recovery_code_hash" field if the given value is not nil.
+func (_u *UserUpdateOne) SetNillableRecoveryCodeHash(v *string) *UserUpdateOne {
+	if v != nil {
+		_u.SetRecoveryCodeHash(*v)
+	}
+	return _u
+}
+
+// ClearRecoveryCodeHash clears the value of the "recovery_code_hash" field.
+func (_u *UserUpdateOne) ClearRecoveryCodeHash() *UserUpdateOne {
+	_u.mutation.ClearRecoveryCodeHash()
+	return _u
+}
+
 // Mutation returns the UserMutation object of the builder.
 func (_u *UserUpdateOne) Mutation() *UserMutation {
 	return _u.mutation
@@ -626,6 +672,12 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 	}
 	if _u.mutation.LastLoginAtCleared() {
 		_spec.ClearField(user.FieldLastLoginAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.RecoveryCodeHash(); ok {
+		_spec.SetField(user.FieldRecoveryCodeHash, field.TypeString, value)
+	}
+	if _u.mutation.RecoveryCodeHashCleared() {
+		_spec.ClearField(user.FieldRecoveryCodeHash, field.TypeString)
 	}
 	_node = &User{config: _u.config}
 	_spec.Assign = _node.assignValues

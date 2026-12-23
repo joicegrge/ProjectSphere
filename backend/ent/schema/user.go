@@ -38,6 +38,9 @@ func (User) Fields() []ent.Field {
 		// the user invalid, for example after logout or deactivation.
 		field.Int("token_version").Default(1),
 		field.Time("last_login_at").Optional().Nillable(),
+		// Hash of the one-time code an administrator can use instead of a forgotten
+		// password. Empty until the administrator creates one.
+		field.String("recovery_code_hash").Optional().Nillable().Sensitive(),
 	}
 }
 

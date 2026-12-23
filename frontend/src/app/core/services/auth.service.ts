@@ -21,6 +21,11 @@ export class AuthService {
     );
   }
 
+  /** Sets a new password with a recovery code, for somebody who cannot sign in. */
+  recover(email: string, code: string, newPassword: string): Observable<void> {
+    return this.http.post<void>('/api/v1/auth/recover', { email, code, newPassword });
+  }
+
   /** Ends the session on the server. The browser forgets it even if that fails. */
   logout(): void {
     this.http

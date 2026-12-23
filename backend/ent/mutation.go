@@ -9596,27 +9596,28 @@ func (m *TenantMutation) ResetEdge(name string) error {
 // UserMutation represents an operation that mutates the User nodes in the graph.
 type UserMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uuid.UUID
-	created_at       *time.Time
-	updated_at       *time.Time
-	full_name        *string
-	email            *string
-	password_hash    *string
-	role             *domain.Role
-	status           *domain.AccountStatus
-	job_title        *string
-	phone            *string
-	token_version    *int
-	addtoken_version *int
-	last_login_at    *time.Time
-	clearedFields    map[string]struct{}
-	tenant           *uuid.UUID
-	clearedtenant    bool
-	done             bool
-	oldValue         func(context.Context) (*User, error)
-	predicates       []predicate.User
+	op                 Op
+	typ                string
+	id                 *uuid.UUID
+	created_at         *time.Time
+	updated_at         *time.Time
+	full_name          *string
+	email              *string
+	password_hash      *string
+	role               *domain.Role
+	status             *domain.AccountStatus
+	job_title          *string
+	phone              *string
+	token_version      *int
+	addtoken_version   *int
+	last_login_at      *time.Time
+	recovery_code_hash *string
+	clearedFields      map[string]struct{}
+	tenant             *uuid.UUID
+	clearedtenant      bool
+	done               bool
+	oldValue           func(context.Context) (*User, error)
+	predicates         []predicate.User
 }
 
 var _ ent.Mutation = (*UserMutation)(nil)
@@ -10201,6 +10202,55 @@ func (m *UserMutation) ResetLastLoginAt() {
 	delete(m.clearedFields, user.FieldLastLoginAt)
 }
 
+// SetRecoveryCodeHash sets the "recovery_code_hash" field.
+func (m *UserMutation) SetRecoveryCodeHash(s string) {
+	m.recovery_code_hash = &s
+}
+
+// RecoveryCodeHash returns the value of the "recovery_code_hash" field in the mutation.
+func (m *UserMutation) RecoveryCodeHash() (r string, exists bool) {
+	v := m.recovery_code_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRecoveryCodeHash returns the old "recovery_code_hash" field's value of the User entity.
+// If the User object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *UserMutation) OldRecoveryCodeHash(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRecoveryCodeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRecoveryCodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecoveryCodeHash: %w", err)
+	}
+	return oldValue.RecoveryCodeHash, nil
+}
+
+// ClearRecoveryCodeHash clears the value of the "recovery_code_hash" field.
+func (m *UserMutation) ClearRecoveryCodeHash() {
+	m.recovery_code_hash = nil
+	m.clearedFields[user.FieldRecoveryCodeHash] = struct{}{}
+}
+
+// RecoveryCodeHashCleared returns if the "recovery_code_hash" field was cleared in this mutation.
+func (m *UserMutation) RecoveryCodeHashCleared() bool {
+	_, ok := m.clearedFields[user.FieldRecoveryCodeHash]
+	return ok
+}
+
+// ResetRecoveryCodeHash resets all changes to the "recovery_code_hash" field.
+func (m *UserMutation) ResetRecoveryCodeHash() {
+	m.recovery_code_hash = nil
+	delete(m.clearedFields, user.FieldRecoveryCodeHash)
+}
+
 // ClearTenant clears the "tenant" edge to the Tenant entity.
 func (m *UserMutation) ClearTenant() {
 	m.clearedtenant = true
@@ -10262,7 +10312,7 @@ func (m *UserMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *UserMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, user.FieldCreatedAt)
 	}
@@ -10299,6 +10349,9 @@ func (m *UserMutation) Fields() []string {
 	if m.last_login_at != nil {
 		fields = append(fields, user.FieldLastLoginAt)
 	}
+	if m.recovery_code_hash != nil {
+		fields = append(fields, user.FieldRecoveryCodeHash)
+	}
 	return fields
 }
 
@@ -10331,6 +10384,8 @@ func (m *UserMutation) Field(name string) (ent.Value, bool) {
 		return m.TokenVersion()
 	case user.FieldLastLoginAt:
 		return m.LastLoginAt()
+	case user.FieldRecoveryCodeHash:
+		return m.RecoveryCodeHash()
 	}
 	return nil, false
 }
@@ -10364,6 +10419,8 @@ func (m *UserMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTokenVersion(ctx)
 	case user.FieldLastLoginAt:
 		return m.OldLastLoginAt(ctx)
+	case user.FieldRecoveryCodeHash:
+		return m.OldRecoveryCodeHash(ctx)
 	}
 	return nil, fmt.Errorf("unknown User field %s", name)
 }
@@ -10457,6 +10514,13 @@ func (m *UserMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLastLoginAt(v)
 		return nil
+	case user.FieldRecoveryCodeHash:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecoveryCodeHash(v)
+		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)
 }
@@ -10508,6 +10572,9 @@ func (m *UserMutation) ClearedFields() []string {
 	if m.FieldCleared(user.FieldLastLoginAt) {
 		fields = append(fields, user.FieldLastLoginAt)
 	}
+	if m.FieldCleared(user.FieldRecoveryCodeHash) {
+		fields = append(fields, user.FieldRecoveryCodeHash)
+	}
 	return fields
 }
 
@@ -10527,6 +10594,9 @@ func (m *UserMutation) ClearField(name string) error {
 		return nil
 	case user.FieldLastLoginAt:
 		m.ClearLastLoginAt()
+		return nil
+	case user.FieldRecoveryCodeHash:
+		m.ClearRecoveryCodeHash()
 		return nil
 	}
 	return fmt.Errorf("unknown User nullable field %s", name)
@@ -10571,6 +10641,9 @@ func (m *UserMutation) ResetField(name string) error {
 		return nil
 	case user.FieldLastLoginAt:
 		m.ResetLastLoginAt()
+		return nil
+	case user.FieldRecoveryCodeHash:
+		m.ResetRecoveryCodeHash()
 		return nil
 	}
 	return fmt.Errorf("unknown User field %s", name)

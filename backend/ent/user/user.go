@@ -41,6 +41,8 @@ const (
 	FieldTokenVersion = "token_version"
 	// FieldLastLoginAt holds the string denoting the last_login_at field in the database.
 	FieldLastLoginAt = "last_login_at"
+	// FieldRecoveryCodeHash holds the string denoting the recovery_code_hash field in the database.
+	FieldRecoveryCodeHash = "recovery_code_hash"
 	// EdgeTenant holds the string denoting the tenant edge name in mutations.
 	EdgeTenant = "tenant"
 	// Table holds the table name of the user in the database.
@@ -69,6 +71,7 @@ var Columns = []string{
 	FieldPhone,
 	FieldTokenVersion,
 	FieldLastLoginAt,
+	FieldRecoveryCodeHash,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -196,6 +199,11 @@ func ByTokenVersion(opts ...sql.OrderTermOption) OrderOption {
 // ByLastLoginAt orders the results by the last_login_at field.
 func ByLastLoginAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastLoginAt, opts...).ToFunc()
+}
+
+// ByRecoveryCodeHash orders the results by the recovery_code_hash field.
+func ByRecoveryCodeHash(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRecoveryCodeHash, opts...).ToFunc()
 }
 
 // ByTenantField orders the results by tenant field.

@@ -107,6 +107,11 @@ func LastLoginAt(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldLastLoginAt, v))
 }
 
+// RecoveryCodeHash applies equality check predicate on the "recovery_code_hash" field. It's identical to RecoveryCodeHashEQ.
+func RecoveryCodeHash(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldRecoveryCodeHash, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.User {
 	return predicate.User(sql.FieldEQ(FieldCreatedAt, v))
@@ -690,6 +695,81 @@ func LastLoginAtIsNil() predicate.User {
 // LastLoginAtNotNil applies the NotNil predicate on the "last_login_at" field.
 func LastLoginAtNotNil() predicate.User {
 	return predicate.User(sql.FieldNotNull(FieldLastLoginAt))
+}
+
+// RecoveryCodeHashEQ applies the EQ predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashEQ(v string) predicate.User {
+	return predicate.User(sql.FieldEQ(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashNEQ applies the NEQ predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashNEQ(v string) predicate.User {
+	return predicate.User(sql.FieldNEQ(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashIn applies the In predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldIn(FieldRecoveryCodeHash, vs...))
+}
+
+// RecoveryCodeHashNotIn applies the NotIn predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashNotIn(vs ...string) predicate.User {
+	return predicate.User(sql.FieldNotIn(FieldRecoveryCodeHash, vs...))
+}
+
+// RecoveryCodeHashGT applies the GT predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashGT(v string) predicate.User {
+	return predicate.User(sql.FieldGT(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashGTE applies the GTE predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashGTE(v string) predicate.User {
+	return predicate.User(sql.FieldGTE(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashLT applies the LT predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashLT(v string) predicate.User {
+	return predicate.User(sql.FieldLT(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashLTE applies the LTE predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashLTE(v string) predicate.User {
+	return predicate.User(sql.FieldLTE(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashContains applies the Contains predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashContains(v string) predicate.User {
+	return predicate.User(sql.FieldContains(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashHasPrefix applies the HasPrefix predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashHasPrefix(v string) predicate.User {
+	return predicate.User(sql.FieldHasPrefix(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashHasSuffix applies the HasSuffix predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashHasSuffix(v string) predicate.User {
+	return predicate.User(sql.FieldHasSuffix(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashIsNil applies the IsNil predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashIsNil() predicate.User {
+	return predicate.User(sql.FieldIsNull(FieldRecoveryCodeHash))
+}
+
+// RecoveryCodeHashNotNil applies the NotNil predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashNotNil() predicate.User {
+	return predicate.User(sql.FieldNotNull(FieldRecoveryCodeHash))
+}
+
+// RecoveryCodeHashEqualFold applies the EqualFold predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashEqualFold(v string) predicate.User {
+	return predicate.User(sql.FieldEqualFold(FieldRecoveryCodeHash, v))
+}
+
+// RecoveryCodeHashContainsFold applies the ContainsFold predicate on the "recovery_code_hash" field.
+func RecoveryCodeHashContainsFold(v string) predicate.User {
+	return predicate.User(sql.FieldContainsFold(FieldRecoveryCodeHash, v))
 }
 
 // HasTenant applies the HasEdge predicate on the "tenant" edge.

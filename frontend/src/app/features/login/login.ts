@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { homePath } from '../../core/guards/auth.guards';
 import { ApiError } from '../../core/models/api.models';
@@ -14,7 +14,7 @@ import { FormField } from '../../shared/form-field/form-field';
 /** The one login page for the Super Admin and for all organizations. */
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, BrandLogo, FormField],
+  imports: [ReactiveFormsModule, RouterLink, BrandLogo, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

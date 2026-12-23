@@ -671,6 +671,34 @@ definitions:
       supportEmail:
         type: string
     type: object
+  dto.RecoverRequest:
+    properties:
+      code:
+        maxLength: 50
+        type: string
+      email:
+        maxLength: 254
+        type: string
+      newPassword:
+        type: string
+    required:
+    - code
+    - email
+    - newPassword
+    type: object
+  dto.RecoveryCodeRequest:
+    properties:
+      currentPassword:
+        maxLength: 200
+        type: string
+    required:
+    - currentPassword
+    type: object
+  dto.RecoveryCodeResponse:
+    properties:
+      code:
+        type: string
+    type: object
   dto.RegisterTenantRequest:
     properties:
       adminEmail:
@@ -1290,6 +1318,62 @@ paths:
       security:
       - BearerAuth: []
       summary: Edit my profile
+      tags:
+      - Authentication
+  /auth/recover:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Email, code and new password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RecoverRequest'
+      responses:
+        "204":
+          description: No Content
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Reset a forgotten password with a recovery code
+      tags:
+      - Authentication
+  /auth/recovery-code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Current password
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RecoveryCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.RecoveryCodeResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create my recovery code (administrators)
       tags:
       - Authentication
   /comments/{id}:

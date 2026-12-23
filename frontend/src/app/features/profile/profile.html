@@ -139,5 +139,42 @@
         </div>
       </form>
     </section>
+
+    @if (canRecover()) {
+      <section class="card">
+        <h2 class="card__heading">Recovery code</h2>
+        <p class="muted">
+          If you forget your password, this code lets you set a new one. It works once, and a new
+          code replaces the old one.
+        </p>
+        @if (recoveryCode()) {
+          <p class="alert alert--info" role="status">
+            Your code: <strong>{{ recoveryCode() }}</strong><br />Write it down and keep it safe. It
+            will not be shown again.
+          </p>
+        }
+        <form novalidate [formGroup]="codeForm" (ngSubmit)="createCode()">
+          @if (codeError()) {
+            <p class="alert alert--error" role="alert">{{ codeError() }}</p>
+          }
+          <div class="profile__fields">
+            <app-form-field label="Current password" for="code-password" [error]="codeMessage()">
+              <input
+                class="field__input"
+                id="code-password"
+                type="password"
+                autocomplete="current-password"
+                formControlName="currentPassword"
+              />
+            </app-form-field>
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit" [disabled]="creatingCode()">
+              {{ creatingCode() ? 'Creating…' : 'Create recovery code' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
   </div>
 }

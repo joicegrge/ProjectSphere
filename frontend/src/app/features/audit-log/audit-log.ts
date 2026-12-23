@@ -13,6 +13,9 @@ import { humanize } from '../../shared/status-badge/status-badge';
 const ACTION_LABELS: Record<string, string> = {
   'auth.login': 'Signed in',
   'auth.login_failed': 'Failed sign-in attempt',
+  'auth.password_changed': 'Password changed',
+  'auth.recovery_code_created': 'Recovery code created',
+  'auth.password_recovered': 'Password reset with recovery code',
   'auth.logout': 'Signed out',
   'user.created': 'User created',
   'user.updated': 'User changed',

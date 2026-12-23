@@ -21,6 +21,11 @@ export class AccountService {
       .pipe(tap((user) => this.session.setUser(user)));
   }
 
+  /** For administrators. The code is shown once and cannot be asked for again. */
+  createRecoveryCode(currentPassword: string): Observable<{ code: string }> {
+    return this.http.post<{ code: string }>('/api/v1/auth/recovery-code', { currentPassword });
+  }
+
   /**
    * Replaces the password. The server ends every session, including this one, so the
    * browser forgets it too and the user signs in again with the new password.

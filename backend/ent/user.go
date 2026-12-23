@@ -44,6 +44,8 @@ type User struct {
 	TokenVersion int `json:"token_version,omitempty"`
 	// LastLoginAt holds the value of the "last_login_at" field.
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	// RecoveryCodeHash holds the value of the "recovery_code_hash" field.
+	RecoveryCodeHash *string `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
@@ -79,7 +81,7 @@ func (*User) scanValues(columns []string) ([]any, error) {
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case user.FieldTokenVersion:
 			values[i] = new(sql.NullInt64)
-		case user.FieldFullName, user.FieldEmail, user.FieldPasswordHash, user.FieldRole, user.FieldStatus, user.FieldJobTitle, user.FieldPhone:
+		case user.FieldFullName, user.FieldEmail, user.FieldPasswordHash, user.FieldRole, user.FieldStatus, user.FieldJobTitle, user.FieldPhone, user.FieldRecoveryCodeHash:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldLastLoginAt:
 			values[i] = new(sql.NullTime)
@@ -180,6 +182,13 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				_m.LastLoginAt = new(time.Time)
 				*_m.LastLoginAt = value.Time
 			}
+		case user.FieldRecoveryCodeHash:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field recovery_code_hash", values[i])
+			} else if value.Valid {
+				_m.RecoveryCodeHash = new(string)
+				*_m.RecoveryCodeHash = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -259,6 +268,8 @@ func (_m *User) String() string {
 		builder.WriteString("last_login_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("recovery_code_hash=<sensitive>")
 	builder.WriteByte(')')
 	return builder.String()
 }

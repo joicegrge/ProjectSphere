@@ -234,22 +234,47 @@ content is in [swagger.yaml](backend/apidocs/swagger.yaml).
 
 ### Option 1: with Docker
 
-Needs Docker Desktop.
+The easiest way. You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Go,
+Node.js and PostgreSQL do not have to be installed. The steps are for Windows.
 
-1. Create a file `.env` in the project folder:
+1. **Install Docker Desktop and open it.** Wait until it says it is running. Restart the computer if it
+   asks you to.
+2. **Download the project.** On the GitHub page, click the green **Code** button, then **Download ZIP**,
+   and extract the ZIP file.
+3. **Open a terminal in the project folder.** Open the extracted folder that contains
+   `docker-compose.yml`, click the address bar, type `powershell` and press Enter.
+4. **Create the settings file.** Run this and click **Yes** to create the file:
    ```
-   DB_PASSWORD=letters-and-numbers-only
-   JWT_SECRET=a-long-random-text-of-40-or-more-characters
-   SEED_PASSWORD=password-for-the-sample-users
+   notepad .env
    ```
-2. Start everything and load the sample users:
+   Paste these three lines, save and close Notepad:
+   ```
+   DB_PASSWORD=mydbpassword123
+   JWT_SECRET=type40ormorerandomlettersandnumbershere12345
+   SEED_PASSWORD=Welcome123
+   ```
+   You make up these values yourself. Use only letters and numbers. `DB_PASSWORD` protects the new
+   database, `JWT_SECRET` keeps logins from being faked, and `SEED_PASSWORD` is the password you will
+   type on the login page (at least 8 characters, with a letter and a number).
+5. **Start the application.** The first time needs internet and takes several minutes:
    ```
    docker compose up --build -d
+   ```
+6. **Create the sample users.** The new database is empty, so without this step nobody can sign in.
+   Run it once, in the same terminal:
+   ```
    docker compose --profile sample run --rm seed
    ```
-3. Open http://localhost:8081.
+7. **Sign in.** Open http://localhost:8081 and use:
 
-Stop with `docker compose down` (the data is kept).
+   | Email | Password |
+   |---|---|
+   | `admin@acme.test` | your `SEED_PASSWORD` |
+
+   Other roles are listed under [Sample users](#sample-users).
+
+**To stop it:** `docker compose down`. Your data is kept.
+**To start it again:** open Docker Desktop and repeat steps 3 and 5.
 
 ### Option 2: without Docker
 

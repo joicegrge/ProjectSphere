@@ -55,7 +55,7 @@ type NotificationList struct {
 }
 
 // List returns the alerts of the user. There is no way to ask for another person's.
-func (s *NotificationService) List(ctx context.Context, tenantID, userID uuid.UUID, unreadOnly bool, paging repositories.Paging) (NotificationList, error) {
+func (s *NotificationService) List(ctx context.Context, tenantID *uuid.UUID, userID uuid.UUID, unreadOnly bool, paging repositories.Paging) (NotificationList, error) {
 	items, total, err := s.store.Notifications.List(ctx, tenantID, userID, unreadOnly, paging)
 	if err != nil {
 		return NotificationList{}, fmt.Errorf("list notifications: %w", err)
@@ -68,7 +68,7 @@ func (s *NotificationService) List(ctx context.Context, tenantID, userID uuid.UU
 }
 
 // UnreadCount is the number shown on the bell.
-func (s *NotificationService) UnreadCount(ctx context.Context, tenantID, userID uuid.UUID) (int, error) {
+func (s *NotificationService) UnreadCount(ctx context.Context, tenantID *uuid.UUID, userID uuid.UUID) (int, error) {
 	count, err := s.store.Notifications.UnreadCount(ctx, tenantID, userID)
 	if err != nil {
 		return 0, fmt.Errorf("count unread notifications: %w", err)
@@ -77,7 +77,7 @@ func (s *NotificationService) UnreadCount(ctx context.Context, tenantID, userID 
 }
 
 // MarkRead marks one alert as read. An alert of somebody else answers "not found".
-func (s *NotificationService) MarkRead(ctx context.Context, tenantID, userID, id uuid.UUID) error {
+func (s *NotificationService) MarkRead(ctx context.Context, tenantID *uuid.UUID, userID, id uuid.UUID) error {
 	exists, err := s.store.Notifications.Exists(ctx, tenantID, userID, id)
 	if err != nil {
 		return fmt.Errorf("find notification: %w", err)
@@ -92,7 +92,7 @@ func (s *NotificationService) MarkRead(ctx context.Context, tenantID, userID, id
 }
 
 // MarkAllRead marks all alerts of the user as read.
-func (s *NotificationService) MarkAllRead(ctx context.Context, tenantID, userID uuid.UUID) error {
+func (s *NotificationService) MarkAllRead(ctx context.Context, tenantID *uuid.UUID, userID uuid.UUID) error {
 	if err := s.store.Notifications.MarkAllRead(ctx, tenantID, userID); err != nil {
 		return fmt.Errorf("mark notifications read: %w", err)
 	}

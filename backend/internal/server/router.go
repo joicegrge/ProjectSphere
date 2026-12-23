@@ -106,6 +106,12 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	protected.PUT("/auth/me", account.UpdateMe)
 	protected.POST("/auth/change-password", account.ChangePassword)
 
+	// Alerts belong to one person, so the Super Admin has them too.
+	protected.GET("/notifications", notifications.List)
+	protected.GET("/notifications/unread-count", notifications.UnreadCount)
+	protected.POST("/notifications/read-all", notifications.MarkAllRead)
+	protected.POST("/notifications/:id/read", notifications.MarkRead)
+
 	// Platform area: only the Super Admin.
 	platform := protected.Group("/platform", middleware.RequireRole(domain.RoleSuperAdmin))
 	platform.GET("/tenants/totals", platformPages.Totals)
@@ -145,10 +151,6 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	tenantArea.GET("/dashboard", dashboard.Get)
 
 	// Alerts of the logged-in user, and the history of the organization.
-	tenantArea.GET("/notifications", notifications.List)
-	tenantArea.GET("/notifications/unread-count", notifications.UnreadCount)
-	tenantArea.POST("/notifications/read-all", notifications.MarkAllRead)
-	tenantArea.POST("/notifications/:id/read", notifications.MarkRead)
 	tenantArea.GET("/audit-logs", audit.List)
 
 	// Comments and files on tasks. They can be seen by everybody who can see the task.

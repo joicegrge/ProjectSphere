@@ -141,7 +141,37 @@ func (s *SupportService) decide(ctx context.Context, actor Actor, tenantID, gran
 	if err != nil {
 		return supportLoadError(err)
 	}
-	return s.change(ctx, actor, grant, action, change)
+	return s.change(ctx, actor, grant, action,
+		func(tx *repositories.Store, grant *ent.SupportAccessGrant) (bool, error) {
+			changed, err := change(tx, grant)
+			if err != nil || !changed {
+				return changed, err
+			}
+			return true, notifySupportDecision(ctx, tx, actor, grant, action)
+		})
+}
+
+// supportDecisions is what the Super Admin reads for each decision of an organization.
+var supportDecisions = map[string]struct{ title, message string }{
+	"support.approved": {"Support access approved", "%s approved your request."},
+	"support.rejected": {"Support access rejected", "%s rejected your request."},
+	"support.revoked":  {"Support access ended", "%s ended your access."},
+}
+
+// notifySupportDecision tells the Super Admin who asked for access how it went.
+func notifySupportDecision(ctx context.Context, tx *repositories.Store, actor Actor, grant *ent.SupportAccessGrant, action string) error {
+	tenant, err := tx.Tenants.FindByID(ctx, grant.TenantID)
+	if err != nil {
+		return fmt.Errorf("load organization: %w", err)
+	}
+	text := supportDecisions[action]
+	return notify(ctx, tx, grant.TenantID, actor.UserID, Alert{
+		Type:       action,
+		Title:      text.title,
+		Message:    fmt.Sprintf(text.message, tenant.Name),
+		EntityType: "support_access",
+		EntityID:   grant.ID,
+	}, &grant.RequestedByID)
 }
 
 // End lets the Super Admin withdraw a request or finish an access.

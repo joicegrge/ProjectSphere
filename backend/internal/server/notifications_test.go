@@ -34,8 +34,10 @@ func TestNotificationEndpointsAreOnlyForMembersOfAnOrganization(t *testing.T) {
 		{"GET", "/api/v1/audit-logs"},
 	} {
 		expectStatus(t, app.do(e.method, e.path, "", ""), http.StatusUnauthorized)
-		expectStatus(t, app.do(e.method, e.path, root, ""), http.StatusForbidden)
 	}
+	// The Super Admin has own alerts, but still no access to an organization's history.
+	expectStatus(t, app.do("GET", "/api/v1/notifications", root, ""), http.StatusOK)
+	expectStatus(t, app.do("GET", "/api/v1/audit-logs", root, ""), http.StatusForbidden)
 }
 
 func TestAlertsAreSentToTheRightPeople(t *testing.T) {
@@ -100,6 +102,33 @@ func TestSupportRequestAlertsTheAdministrators(t *testing.T) {
 	// Another organization is not told.
 	if app.notifications(globexAdmin, "").Total != 0 {
 		t.Error("another organization was told")
+	}
+}
+
+func TestTheSuperAdminIsToldWhatTheOrganizationDecided(t *testing.T) {
+	app := newTestApp(t)
+	superAdmin := app.firstSuperAdmin()
+	acmeAdmin := app.login("org_admin@acme.test").Token
+
+	grant := app.supportRequest(superAdmin, app.acme.ID)
+	if app.notifications(superAdmin, "").Total != 0 {
+		t.Error("the Super Admin was told about their own request")
+	}
+	decide := "/api/v1/support-access/" + grant.ID.String()
+	expectStatus(t, app.send("POST", decide+"/approve", acmeAdmin, map[string]any{"hours": 1}), http.StatusNoContent)
+	expectStatus(t, app.do("POST", decide+"/revoke", acmeAdmin, ""), http.StatusNoContent)
+
+	list := app.notifications(superAdmin, "")
+	got := notificationTypes(list)
+	if len(got) != 2 || got[0] != "support.revoked" || got[1] != "support.approved" || list.Unread != 2 {
+		t.Fatalf("Super Admin alerts = %v, unread %d", got, list.Unread)
+	}
+	// The administrator cannot read or change an alert of the Super Admin.
+	read := "/api/v1/notifications/" + list.Items[0].ID.String() + "/read"
+	expectStatus(t, app.do("POST", read, acmeAdmin, ""), http.StatusNotFound)
+	expectStatus(t, app.do("POST", read, superAdmin, ""), http.StatusNoContent)
+	if app.notifications(superAdmin, "").Unread != 1 {
+		t.Error("the alert was not marked as read")
 	}
 }
 

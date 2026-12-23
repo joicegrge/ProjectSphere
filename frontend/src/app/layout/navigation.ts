@@ -18,6 +18,7 @@ const PLATFORM_MENU: NavItem[] = [
   { label: 'Organizations', path: '/platform/organizations', icon: 'building' },
   { label: 'Activity', path: '/platform/activity', icon: 'history' },
   { label: 'Support access', path: '/platform/support-access', icon: 'lock' },
+  { label: 'Notifications', path: '/platform/notifications', icon: 'bell' },
   { label: 'Settings', path: '/platform/settings', icon: 'settings' },
 ];
 

@@ -73,6 +73,8 @@ docs/                    requirements, setup, diagrams
 - Every query and update on a tenant's users or records filters by the tenant ID, and a
   record of another tenant answers 404. An action that could lock the organization out
   (own role, own status) is refused.
+- Alerts are found by their user, and also by tenant for organization members. A platform
+  user's alerts are about several organizations, so only the user ID limits them.
 - Records that only some users may see (projects, tasks) are limited in the query itself, in
   a scope such as `ProjectScope`, so an invisible record answers 404. Changing one is checked
   in this order: visible (404), allowed for this record (403), has the permission (403).

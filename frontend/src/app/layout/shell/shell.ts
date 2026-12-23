@@ -79,11 +79,8 @@ export class Shell {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  /** Only members of an organization have alerts. The Super Admin has none. */
   private refreshUnread(): void {
-    if (this.user()?.role !== 'super_admin') {
-      this.notifications.refreshUnread();
-    }
+    this.notifications.refreshUnread();
   }
 
   protected openMenu(): void {

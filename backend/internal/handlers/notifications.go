@@ -36,7 +36,7 @@ func (h *NotificationHandler) List(c *gin.Context) {
 		return
 	}
 	identity := middleware.CurrentIdentity(c)
-	list, err := h.notifications.List(c.Request.Context(), middleware.CurrentTenantID(c), identity.UserID, query.Unread, paging(query.PageQuery))
+	list, err := h.notifications.List(c.Request.Context(), identity.TenantID, identity.UserID, query.Unread, paging(query.PageQuery))
 	if err != nil {
 		_ = c.Error(err)
 		return
@@ -56,7 +56,7 @@ func (h *NotificationHandler) List(c *gin.Context) {
 //	@Success	200	{object}	dto.UnreadCountResponse
 //	@Router		/notifications/unread-count [get]
 func (h *NotificationHandler) UnreadCount(c *gin.Context) {
-	count, err := h.notifications.UnreadCount(c.Request.Context(), middleware.CurrentTenantID(c), middleware.CurrentIdentity(c).UserID)
+	count, err := h.notifications.UnreadCount(c.Request.Context(), middleware.CurrentIdentity(c).TenantID, middleware.CurrentIdentity(c).UserID)
 	if err != nil {
 		_ = c.Error(err)
 		return
@@ -79,7 +79,7 @@ func (h *NotificationHandler) MarkRead(c *gin.Context) {
 		_ = c.Error(err)
 		return
 	}
-	finish(c, h.notifications.MarkRead(c.Request.Context(), middleware.CurrentTenantID(c), middleware.CurrentIdentity(c).UserID, id))
+	finish(c, h.notifications.MarkRead(c.Request.Context(), middleware.CurrentIdentity(c).TenantID, middleware.CurrentIdentity(c).UserID, id))
 }
 
 // MarkAllRead marks all alerts of the user as read.
@@ -90,7 +90,7 @@ func (h *NotificationHandler) MarkRead(c *gin.Context) {
 //	@Success	204
 //	@Router		/notifications/read-all [post]
 func (h *NotificationHandler) MarkAllRead(c *gin.Context) {
-	finish(c, h.notifications.MarkAllRead(c.Request.Context(), middleware.CurrentTenantID(c), middleware.CurrentIdentity(c).UserID))
+	finish(c, h.notifications.MarkAllRead(c.Request.Context(), middleware.CurrentIdentity(c).TenantID, middleware.CurrentIdentity(c).UserID))
 }
 
 func toNotificationResponse(item *ent.Notification) dto.NotificationResponse {

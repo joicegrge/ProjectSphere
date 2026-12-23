@@ -61,6 +61,12 @@ export const routes: Routes = [
           import('./features/support-access/support-workspace').then((m) => m.SupportWorkspace),
       },
       {
+        path: 'notifications',
+        title: 'Notifications | ProjectSphere',
+        loadComponent: () =>
+          import('./features/notifications/notifications').then((m) => m.Notifications),
+      },
+      {
         path: 'settings',
         title: 'Settings | ProjectSphere',
         loadComponent: () =>

@@ -6,6 +6,7 @@ import { listLoader } from '../../core/list-loader';
 import { ApiError } from '../../core/models/api.models';
 import { AppNotification, NotificationQuery } from '../../core/models/notifications.models';
 import { NotificationService } from '../../core/services/notification.service';
+import { SessionService } from '../../core/services/session.service';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { Pagination } from '../../shared/pagination/pagination';
@@ -22,6 +23,7 @@ export class Notifications {
   private readonly service = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly user = inject(SessionService).user;
 
   protected readonly unread = this.service.unread;
   protected readonly busy = signal(false);
@@ -76,7 +78,8 @@ export class Notifications {
   private pathOf(item: AppNotification): string | null {
     // Support requests are decided on one list, so they have no page of their own.
     if (item.entityType === 'support_access') {
-      return '/workspace/support-access';
+      const area = this.user()?.role === 'super_admin' ? 'platform' : 'workspace';
+      return `/${area}/support-access`;
     }
     if (!item.entityId) {
       return null;

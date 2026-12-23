@@ -33,6 +33,8 @@ export class Login {
   protected readonly errorMessage = signal('');
   protected readonly passwordVisible = signal(false);
   protected readonly helpVisible = signal(false);
+  /** Set when the account uses two-factor sign-in. */
+  protected readonly needsCode = signal(false);
   /** Where to get help. Empty until the platform answers, or if it does not. */
   protected readonly supportEmail = signal('');
 
@@ -44,6 +46,7 @@ export class Login {
     }),
     password: new FormControl('', { nonNullable: true, validators: Validators.required }),
     rememberMe: new FormControl(false, { nonNullable: true }),
+    code: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -74,6 +77,12 @@ export class Login {
       next: (user) => void this.router.navigateByUrl(homePath(user)),
       error: (error: ApiError) => {
         this.submitting.set(false);
+        if (error.code === 'two_factor_required') {
+          // Not a failure: the password was right and the code comes next.
+          this.needsCode.set(true);
+          this.notice.set(error.message);
+          return;
+        }
         this.errorMessage.set(applyServerErrors(this.form, error));
       },
     });

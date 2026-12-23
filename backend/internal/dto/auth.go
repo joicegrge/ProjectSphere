@@ -14,6 +14,8 @@ type LoginRequest struct {
 	Email      string `json:"email" binding:"required,email,max=254" example:"admin@acme.test"`
 	Password   string `json:"password" binding:"required,max=200"`
 	RememberMe bool   `json:"rememberMe"`
+	// Needed only when two-factor sign-in is on.
+	Code string `json:"code" binding:"max=10"`
 }
 
 // LoginResponse contains the token and the user it belongs to.
@@ -25,14 +27,15 @@ type LoginResponse struct {
 
 // UserResponse is the profile of the logged-in user.
 type UserResponse struct {
-	ID           uuid.UUID            `json:"id"`
-	FullName     string               `json:"fullName"`
-	Email        string               `json:"email"`
-	Role         domain.Role          `json:"role"`
-	JobTitle     string               `json:"jobTitle"`
-	Phone        string               `json:"phone"`
-	Permissions  []domain.Permission  `json:"permissions"`
-	Organization *OrganizationSummary `json:"organization"` // null for a Super Admin
+	ID               uuid.UUID            `json:"id"`
+	FullName         string               `json:"fullName"`
+	Email            string               `json:"email"`
+	Role             domain.Role          `json:"role"`
+	JobTitle         string               `json:"jobTitle"`
+	Phone            string               `json:"phone"`
+	TwoFactorEnabled bool                 `json:"twoFactorEnabled"`
+	Permissions      []domain.Permission  `json:"permissions"`
+	Organization     *OrganizationSummary `json:"organization"` // null for a Super Admin
 }
 
 // OrganizationSummary is the short form of an organization.

@@ -19,6 +19,27 @@ import (
 	"projectsphere/backend/internal/security"
 )
 
+func tooManyAttempts() error {
+	return apperror.New(http.StatusTooManyRequests, "too_many_attempts",
+		"Too many attempts. Please wait 15 minutes and try again.")
+}
+
+// confirmPassword checks the password of the signed-in user before a sensitive
+// change. The caller resets the attempts once everything it checks was right.
+func (s *AccountService) confirmPassword(ctx context.Context, actor Actor, password string) (*ent.User, error) {
+	if !s.attempts.Take(actor.UserID.String()) {
+		return nil, tooManyAttempts()
+	}
+	account, err := s.store.Users.FindSelf(ctx, actor.UserID)
+	if err != nil {
+		return nil, fmt.Errorf("load account: %w", err)
+	}
+	if !security.PasswordMatches(account.PasswordHash, password) {
+		return nil, apperror.Validation(map[string]string{"currentPassword": "This is not your current password."})
+	}
+	return account, nil
+}
+
 // recoveryRoles are the roles that have nobody above them to reset a password.
 var recoveryRoles = []domain.Role{domain.RoleSuperAdmin, domain.RoleOrgAdmin}
 
@@ -26,19 +47,10 @@ var recoveryRoles = []domain.Role{domain.RoleSuperAdmin, domain.RoleOrgAdmin}
 // password is asked again, so an unattended screen is not enough. The code is
 // returned once; only its hash is stored.
 func (s *AccountService) CreateRecoveryCode(ctx context.Context, actor Actor, currentPassword string) (string, error) {
-	key := actor.UserID.String()
-	if !s.attempts.Take(key) {
-		return "", apperror.New(http.StatusTooManyRequests, "too_many_attempts",
-			"Too many attempts. Please wait 15 minutes and try again.")
+	if _, err := s.confirmPassword(ctx, actor, currentPassword); err != nil {
+		return "", err
 	}
-	account, err := s.store.Users.FindSelf(ctx, actor.UserID)
-	if err != nil {
-		return "", fmt.Errorf("load account: %w", err)
-	}
-	if !security.PasswordMatches(account.PasswordHash, currentPassword) {
-		return "", apperror.Validation(map[string]string{"currentPassword": "This is not your current password."})
-	}
-	s.attempts.Reset(key)
+	s.attempts.Reset(actor.UserID.String())
 
 	code := security.NewRecoveryCode()
 	hash, err := security.HashPassword(security.NormalizeRecoveryCode(code))

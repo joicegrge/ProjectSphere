@@ -504,6 +504,9 @@ var (
 		{Name: "token_version", Type: field.TypeInt, Default: 1},
 		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
 		{Name: "recovery_code_hash", Type: field.TypeString, Nullable: true},
+		{Name: "totp_secret", Type: field.TypeString, Nullable: true},
+		{Name: "totp_enabled", Type: field.TypeBool, Default: false},
+		{Name: "totp_last_step", Type: field.TypeInt64, Default: 0},
 		{Name: "tenant_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// UsersTable holds the schema information for the "users" table.
@@ -514,7 +517,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "users_tenants_tenant",
-				Columns:    []*schema.Column{UsersColumns[13]},
+				Columns:    []*schema.Column{UsersColumns[16]},
 				RefColumns: []*schema.Column{TenantsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -523,12 +526,12 @@ var (
 			{
 				Name:    "user_tenant_id_role",
 				Unique:  false,
-				Columns: []*schema.Column{UsersColumns[13], UsersColumns[6]},
+				Columns: []*schema.Column{UsersColumns[16], UsersColumns[6]},
 			},
 			{
 				Name:    "user_tenant_id_status",
 				Unique:  false,
-				Columns: []*schema.Column{UsersColumns[13], UsersColumns[7]},
+				Columns: []*schema.Column{UsersColumns[16], UsersColumns[7]},
 			},
 		},
 	}

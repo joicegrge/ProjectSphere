@@ -41,6 +41,11 @@ func (User) Fields() []ent.Field {
 		// Hash of the one-time code an administrator can use instead of a forgotten
 		// password. Empty until the administrator creates one.
 		field.String("recovery_code_hash").Optional().Nillable().Sensitive(),
+		// Two-factor sign-in. The secret is shared with the authenticator app and is
+		// stored encrypted. The last step stops a code from being used twice.
+		field.String("totp_secret").Optional().Nillable().Sensitive(),
+		field.Bool("totp_enabled").Default(false),
+		field.Int64("totp_last_step").Default(0),
 	}
 }
 

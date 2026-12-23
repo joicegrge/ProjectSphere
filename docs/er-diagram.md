@@ -44,6 +44,10 @@ erDiagram
         varchar full_name
         varchar email UK
         varchar password_hash
+        varchar recovery_code_hash
+        varchar totp_secret
+        boolean totp_enabled
+        bigint totp_last_step
         varchar role
         varchar status
         varchar job_title

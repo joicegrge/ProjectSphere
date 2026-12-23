@@ -46,6 +46,12 @@ type User struct {
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
 	// RecoveryCodeHash holds the value of the "recovery_code_hash" field.
 	RecoveryCodeHash *string `json:"-"`
+	// TotpSecret holds the value of the "totp_secret" field.
+	TotpSecret *string `json:"-"`
+	// TotpEnabled holds the value of the "totp_enabled" field.
+	TotpEnabled bool `json:"totp_enabled,omitempty"`
+	// TotpLastStep holds the value of the "totp_last_step" field.
+	TotpLastStep int64 `json:"totp_last_step,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the UserQuery when eager-loading is set.
 	Edges        UserEdges `json:"edges"`
@@ -79,9 +85,11 @@ func (*User) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case user.FieldTenantID:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
-		case user.FieldTokenVersion:
+		case user.FieldTotpEnabled:
+			values[i] = new(sql.NullBool)
+		case user.FieldTokenVersion, user.FieldTotpLastStep:
 			values[i] = new(sql.NullInt64)
-		case user.FieldFullName, user.FieldEmail, user.FieldPasswordHash, user.FieldRole, user.FieldStatus, user.FieldJobTitle, user.FieldPhone, user.FieldRecoveryCodeHash:
+		case user.FieldFullName, user.FieldEmail, user.FieldPasswordHash, user.FieldRole, user.FieldStatus, user.FieldJobTitle, user.FieldPhone, user.FieldRecoveryCodeHash, user.FieldTotpSecret:
 			values[i] = new(sql.NullString)
 		case user.FieldCreatedAt, user.FieldUpdatedAt, user.FieldLastLoginAt:
 			values[i] = new(sql.NullTime)
@@ -189,6 +197,25 @@ func (_m *User) assignValues(columns []string, values []any) error {
 				_m.RecoveryCodeHash = new(string)
 				*_m.RecoveryCodeHash = value.String
 			}
+		case user.FieldTotpSecret:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field totp_secret", values[i])
+			} else if value.Valid {
+				_m.TotpSecret = new(string)
+				*_m.TotpSecret = value.String
+			}
+		case user.FieldTotpEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field totp_enabled", values[i])
+			} else if value.Valid {
+				_m.TotpEnabled = value.Bool
+			}
+		case user.FieldTotpLastStep:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field totp_last_step", values[i])
+			} else if value.Valid {
+				_m.TotpLastStep = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -270,6 +297,14 @@ func (_m *User) String() string {
 	}
 	builder.WriteString(", ")
 	builder.WriteString("recovery_code_hash=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("totp_secret=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("totp_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotpEnabled))
+	builder.WriteString(", ")
+	builder.WriteString("totp_last_step=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotpLastStep))
 	builder.WriteByte(')')
 	return builder.String()
 }

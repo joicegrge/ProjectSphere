@@ -17,6 +17,8 @@ export interface LoginRequest {
   email: string;
   password: string;
   rememberMe: boolean;
+  /** From the authenticator app. Only needed when two-factor sign-in is on. */
+  code?: string;
 }
 
 /** Result of a successful login (Go: dto.LoginResponse). */
@@ -34,6 +36,7 @@ export interface User {
   role: Role;
   jobTitle: string;
   phone: string;
+  twoFactorEnabled?: boolean;
   permissions: string[];
   organization: OrganizationSummary | null;
 }

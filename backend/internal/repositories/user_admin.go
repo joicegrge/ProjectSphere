@@ -103,6 +103,32 @@ func (r *UserRepository) UseRecoveryCode(ctx context.Context, id uuid.UUID, code
 	changed, err := r.client.User.Update().
 		Where(user.ID(id), user.RecoveryCodeHash(codeHash)).
 		SetPasswordHash(passwordHash).ClearRecoveryCodeHash().AddTokenVersion(1).
+		SetTotpEnabled(false).ClearTotpSecret().
+		Save(ctx)
+	return changed == 1, err
+}
+
+// SetTOTPSecret stores a new, not yet confirmed, two-factor secret.
+func (r *UserRepository) SetTOTPSecret(ctx context.Context, id uuid.UUID, sealed string) error {
+	return r.client.User.UpdateOneID(id).SetTotpSecret(sealed).SetTotpEnabled(false).Exec(ctx)
+}
+
+// EnableTOTP switches two-factor sign-in on and ends every session.
+func (r *UserRepository) EnableTOTP(ctx context.Context, id uuid.UUID) error {
+	return r.client.User.UpdateOneID(id).SetTotpEnabled(true).AddTokenVersion(1).Exec(ctx)
+}
+
+// DisableTOTP switches two-factor sign-in off, forgets the secret and ends every session.
+func (r *UserRepository) DisableTOTP(ctx context.Context, id uuid.UUID) error {
+	return r.client.User.UpdateOneID(id).
+		SetTotpEnabled(false).ClearTotpSecret().AddTokenVersion(1).Exec(ctx)
+}
+
+// UseTOTPStep marks a code as used. It reports false for a code that was used before.
+func (r *UserRepository) UseTOTPStep(ctx context.Context, id uuid.UUID, step int64) (bool, error) {
+	changed, err := r.client.User.Update().
+		Where(user.ID(id), user.TotpLastStepLT(step)).
+		SetTotpLastStep(step).
 		Save(ctx)
 	return changed == 1, err
 }
@@ -148,6 +174,7 @@ func (r *UserRepository) SetPasswordInTenant(ctx context.Context, tenantID, id u
 	count, err := r.client.User.Update().
 		Where(user.ID(id), user.TenantID(tenantID)).
 		SetPasswordHash(hash).
+		SetTotpEnabled(false).ClearTotpSecret().
 		AddTokenVersion(1).
 		Save(ctx)
 	return count > 0, err

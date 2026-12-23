@@ -56,7 +56,11 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	store := repositories.NewStore(client)
 	settingsService := services.NewSettingsService(store)
 	tenantService := services.NewTenantService(store)
-	authService, err := services.NewAuthService(store, security.NewTokenManager(cfg.JWTSecret), settingsService)
+	secrets, err := security.NewSecretBox(cfg.JWTSecret)
+	if err != nil {
+		return nil, err
+	}
+	authService, err := services.NewAuthService(store, security.NewTokenManager(cfg.JWTSecret), settingsService, secrets)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +87,7 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	audit := handlers.NewAuditHandler(services.NewAuditService(store, authorizer))
 	attachments := handlers.NewAttachmentHandler(services.NewAttachmentService(store, authorizer, files, settingsService))
 	permissions := handlers.NewPermissionHandler(services.NewPermissionService(store))
-	account := handlers.NewAccountHandler(services.NewAccountService(store), authService)
+	account := handlers.NewAccountHandler(services.NewAccountService(store, secrets), authService)
 
 	// Interactive API documentation. Production does not need to publish it.
 	if cfg.AppEnv != config.EnvProduction {
@@ -107,6 +111,11 @@ func NewRouter(cfg config.Config, log *slog.Logger, db handlers.Pinger, client *
 	protected.PUT("/auth/me", account.UpdateMe)
 	protected.POST("/auth/recovery-code",
 		middleware.RequireRole(domain.RoleSuperAdmin, domain.RoleOrgAdmin), account.CreateRecoveryCode)
+	administrators := middleware.RequireRole(domain.RoleSuperAdmin, domain.RoleOrgAdmin)
+	protected.POST("/auth/2fa/setup", administrators, account.SetupTwoFactor)
+	protected.POST("/auth/2fa/enable", administrators, account.EnableTwoFactor)
+	// Not limited by role: somebody who stopped being an administrator may switch it off.
+	protected.POST("/auth/2fa/disable", account.DisableTwoFactor)
 	protected.POST("/auth/change-password", account.ChangePassword)
 
 	// Alerts belong to one person, so the Super Admin has them too.

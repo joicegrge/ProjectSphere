@@ -40,7 +40,7 @@ Nobody can choose or change their organization: the server takes it from the sig
 
 | Module | What it does |
 |---|---|
-| **Sign in and account** | login, logout, "remember me", own profile, change password, recovery code for administrators |
+| **Sign in and account** | login, logout, "remember me", own profile, change password, recovery code and optional two-factor sign-in for administrators |
 | **Organizations** | register, activate and deactivate tenants, each with a unique code; platform totals |
 | **Support access** | request, approve or reject, time limit, early end, every view recorded |
 | **Users and permissions** | add, edit, activate and deactivate users, reset passwords, switch permissions per role |
@@ -194,6 +194,10 @@ network.
 - Passwords: at least 8 characters with a letter and a number, stored as bcrypt hashes
 - An administrator who forgets the password uses a one-time recovery code. Nobody else can set it, so
   the Super Admin gains no way into an organization
+- Administrators can turn on two-factor sign-in (a 6-digit code from an authenticator app). The secret
+  is stored encrypted, a code works only once and guessing is limited. A recovery code or a password
+  reset by another administrator turns it off, for a lost phone. Changing `JWT_SECRET` makes the
+  stored secrets unreadable
 - Login is limited to 5 attempts per account and 50 per address in 15 minutes
 - Deactivating a user or organization, or changing a password, ends old sessions
 

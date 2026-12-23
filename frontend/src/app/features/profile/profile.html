@@ -140,6 +140,65 @@
       </form>
     </section>
 
+    @if (canRecover() || twoFactorOn()) {
+      <section class="card">
+        <h2 class="card__heading">Two-factor sign-in</h2>
+        <p class="muted">
+          {{
+            twoFactorOn()
+              ? 'It is on. Signing in needs your password and a code from your authenticator app.'
+              : 'Add a code from an authenticator app, so a stolen password is not enough.'
+          }}
+        </p>
+        @if (setup(); as setup) {
+          <p class="alert alert--info" role="status">
+            In your authenticator app choose "Enter a setup key" and type:
+            <br /><strong>{{ setup.secret }}</strong> <br />On this phone you can also
+            <a class="link" [href]="setup.uri">open the app</a>.
+          </p>
+        }
+        <form novalidate [formGroup]="twoFactorForm" (ngSubmit)="submitTwoFactor()">
+          @if (twoFactorError()) {
+            <p class="alert alert--error" role="alert">{{ twoFactorError() }}</p>
+          }
+          <div class="profile__fields">
+            @if (!setup()) {
+              <app-form-field
+                label="Current password"
+                for="tf-password"
+                [error]="twoFactorMessage('currentPassword')"
+              >
+                <input
+                  class="field__input"
+                  id="tf-password"
+                  type="password"
+                  autocomplete="current-password"
+                  formControlName="currentPassword"
+                />
+              </app-form-field>
+            }
+            @if (setup() || twoFactorOn()) {
+              <app-form-field label="6-digit code" for="tf-code" [error]="twoFactorMessage('code')">
+                <input
+                  class="field__input"
+                  id="tf-code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                  formControlName="code"
+                />
+              </app-form-field>
+            }
+          </div>
+          <div class="form-actions">
+            <button class="button button--primary" type="submit" [disabled]="savingTwoFactor()">
+              {{ twoFactorOn() ? 'Turn off' : setup() ? 'Turn on' : 'Set up' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
     @if (canRecover()) {
       <section class="card">
         <h2 class="card__heading">Recovery code</h2>
